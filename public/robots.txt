@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /tool/
+Disallow: /api/
+Disallow: /share/
+Disallow: /mobile-scan/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /workspace/
+Disallow: /library
+Disallow: /history
+Disallow: /profile
+Disallow: /login
+Sitemap: /sitemap.xml

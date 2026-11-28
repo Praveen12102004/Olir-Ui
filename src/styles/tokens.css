@@ -1,0 +1,47 @@
+:root {
+  color-scheme: dark;
+
+  /* PDFOLIR Futuristic Black Palette (Prompt Section 8) */
+  --color-bg-canvas: #000000;
+  --color-bg-surface: #111111;
+  --color-bg-subtle: #171717;
+  --color-bg-elevated: #1e1e26;
+  --color-bg-brand-dark: #000000;
+  --color-border-default: #262630;
+  --color-border-strong: #3a3a48;
+
+  /* Typography */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #c7c7d1;
+  --color-text-muted: #9393a3;
+
+  /* Brand Purple Accent (#8B5CF6) */
+  --color-accent-primary: #8b5cf6;
+  --color-accent-primary-hover: #7c3aed;
+  --color-accent-primary-soft: rgba(139, 92, 246, 0.16);
+  --color-accent-primary-text: #c4b5fd;
+
+  /* Semantic Status (Dark Surface High Contrast) */
+  --color-info-bg: rgba(139, 92, 246, 0.14);
+  --color-info-text: #ddd6fe;
+  --color-info-border: rgba(139, 92, 246, 0.4);
+
+  --color-success-bg: rgba(16, 185, 129, 0.14);
+  --color-success-text: #6ee7b7;
+  --color-success-border: rgba(16, 185, 129, 0.38);
+
+  --color-warning-bg: rgba(245, 158, 11, 0.14);
+  --color-warning-text: #fcd34d;
+  --color-warning-border: rgba(245, 158, 11, 0.38);
+
+  --color-danger-bg: rgba(239, 68, 68, 0.14);
+  --color-danger-text: #fca5a5;
+  --color-danger-border: rgba(239, 68, 68, 0.4);
+
+  /* Radii & Elevations */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.55);
+  --shadow-accent-glow: 0 0 24px rgba(139, 92, 246, 0.22);
+}

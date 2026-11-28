@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+dist-ssr
+.vite
+coverage
+playwright-report
+test-results
+.env
+.env.*
+*.log

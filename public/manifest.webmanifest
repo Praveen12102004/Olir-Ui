@@ -1,0 +1,17 @@
+{
+  "name": "PDFOLIR — Fast Private PDF Studio",
+  "short_name": "PDFOLIR",
+  "description": "Free, private-by-design PDF merge, split, compress, edit, PII shield, QR scanner, and e-sign tools.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#8B5CF6",
+  "icons": [
+    {
+      "src": "/pdf-olir-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
