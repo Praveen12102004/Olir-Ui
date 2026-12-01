@@ -222,8 +222,25 @@ export async function exportEditedPdf(params: {
           );
           const color = parseHexRgb(ann.color);
           const lineHeight = ann.fontSize * 1.25;
-          const baseY = pageH - ann.y * pageH - ann.fontSize;
           const lines = ann.text.split('\n');
+          if (ann.bgColor && ann.coverWidth && ann.coverHeight) {
+            const widestText = lines.reduce(
+              (best, l) => Math.max(best, font.widthOfTextAtSize(l, ann.fontSize)),
+              0,
+            );
+            const cw = Math.max(8, ann.coverWidth * pageW, widestText + 6);
+            const ch = Math.max(8, ann.coverHeight * pageH, lines.length * lineHeight + 4);
+            const cx = Math.max(0, ann.x * pageW - 1);
+            const cy = Math.max(0, pageH - ann.y * pageH - ch - 1);
+            page.drawRectangle({
+              x: cx,
+              y: cy,
+              width: Math.min(pageW - cx, cw + 2),
+              height: ch + 2,
+              color: parseHexRgb(ann.bgColor),
+            });
+          }
+          const baseY = pageH - ann.y * pageH - ann.fontSize;
           lines.forEach((line, idx) => {
             page.drawText(line, {
               x: ann.x * pageW,
@@ -278,6 +295,18 @@ export async function exportEditedPdf(params: {
               height: h,
               color: parseHexRgb(ann.color),
               opacity: ann.opacity,
+            });
+          } else if (ann.fillColor) {
+            page.drawRectangle({
+              x,
+              y,
+              width: w,
+              height: h,
+              color: parseHexRgb(ann.fillColor),
+              opacity: ann.opacity,
+              ...(ann.strokeWidth > 0
+                ? { borderColor: parseHexRgb(ann.color), borderWidth: ann.strokeWidth }
+                : {}),
             });
           } else {
             page.drawRectangle({

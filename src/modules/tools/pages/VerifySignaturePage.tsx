@@ -134,7 +134,7 @@ export function VerifySignaturePage() {
           <Badge variant="accent">Local SHA-256 Integrity Audit</Badge>
           <Badge variant="success">0 KB Uploaded</Badge>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
           Verify PDF Signature &amp; QR Checksum
         </h1>
         <p className="mx-auto max-w-2xl text-sm text-[var(--color-text-secondary)]">
@@ -147,7 +147,10 @@ export function VerifySignaturePage() {
 
       <Card className="space-y-4 p-6">
         <div>
-          <label htmlFor="verify-sig-input" className="mb-1.5 block text-xs font-medium text-white">
+          <label
+            htmlFor="verify-sig-input"
+            className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+          >
             Select PDF to Verify
           </label>
           <input
@@ -158,7 +161,7 @@ export function VerifySignaturePage() {
             onChange={(e) => {
               void inspectSignedFile(e.target.files?.[0]);
             }}
-            className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+            className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
           />
           <div className="mt-2">
             <Button
@@ -199,7 +202,9 @@ export function VerifySignaturePage() {
       {inspection ? (
         <Card className="space-y-4 border-[var(--color-info-border)] p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-white">{inspection.filename}</h2>
+            <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+              {inspection.filename}
+            </h2>
             <div className="flex flex-wrap gap-2">
               <Badge variant={inspection.hasPdfolirCertificate ? 'success' : 'neutral'}>
                 {inspection.hasPdfolirCertificate
@@ -214,19 +219,21 @@ export function VerifySignaturePage() {
             </div>
           </div>
 
-          <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/70 p-4 text-xs">
+          <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-4 text-xs">
             <div>
               <span className="font-semibold text-[var(--color-text-secondary)]">
                 Computed File SHA-256:
               </span>
-              <p className="mt-0.5 break-all font-mono text-white">{inspection.computedSha256}</p>
+              <p className="mt-0.5 break-all font-mono text-[var(--color-text-primary)]">
+                {inspection.computedSha256}
+              </p>
             </div>
             {inspection.embeddedSourceSha256 ? (
               <div>
                 <span className="font-semibold text-[var(--color-text-secondary)]">
                   Source Document Hash Embedded in Completion Certificate:
                 </span>
-                <p className="mt-0.5 break-all font-mono text-emerald-300">
+                <p className="mt-0.5 break-all font-mono text-[var(--color-success-text)]">
                   {inspection.embeddedSourceSha256}
                 </p>
               </div>

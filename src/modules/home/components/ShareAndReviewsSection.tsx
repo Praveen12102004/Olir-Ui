@@ -147,82 +147,83 @@ export function ShareAndReviewsSection() {
   const linkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`;
   const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareMessage)}&url=${encodeURIComponent(currentUrl)}`;
 
+  const shareCtaBanner = (
+    <div className="rounded-3xl bg-[#9A3412] px-5 py-10 text-center text-white shadow-[var(--shadow-accent-glow)] sm:px-12 sm:py-12">
+      <div className="mx-auto max-w-2xl space-y-3">
+        <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          Know someone who fights with PDFs?
+        </h2>
+        <p className="text-sm text-orange-100/95">
+          Share PDFOLIR with friends, students and teams — 100% free editing, compression, and
+          conversions without subscriptions or file tracking.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              void handleNativeShare();
+            }}
+            className="min-h-[44px] cursor-pointer rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#1C1917] shadow-sm transition hover:bg-[#FAF6F0]"
+          >
+            Share now
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              void handleCopyLink();
+            }}
+            className="min-h-[44px] cursor-pointer rounded-full border border-white/45 bg-transparent px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+          >
+            {copiedLink ? '✓ Link copied!' : 'Copy link'}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-orange-50 transition hover:bg-white/10"
+          >
+            WhatsApp
+          </a>
+          <a
+            href={linkedInHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-orange-50 transition hover:bg-white/10"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={xShareHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-orange-50 transition hover:bg-white/10"
+          >
+            X / Share
+          </a>
+        </div>
+
+        {shareNote ? <p className="pt-2 text-xs text-orange-100">{shareNote}</p> : null}
+      </div>
+    </div>
+  );
+
   return (
     <section
+      id="reviews"
       aria-label="Share PDFOLIR and leave product feedback"
-      className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6"
+      className="mx-auto w-full max-w-[1680px] space-y-10 px-4 sm:px-6 lg:px-8"
     >
-      {/* Share PDFOLIR Card */}
-      <Card className="border-[var(--color-info-border)] bg-[radial-gradient(circle_at_top_left,rgba(139,92,246,0.18),#111111_70%)] p-6 sm:p-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2">
-            <Badge variant="accent">Grow Together · Spread Free Access</Badge>
-            <h2 className="text-xl font-bold text-white sm:text-2xl">
-              Share PDFOLIR with friends, students &amp; teams
-            </h2>
-            <p className="max-w-2xl text-xs leading-relaxed text-[var(--color-text-secondary)] sm:text-sm">
-              Help others escape paywalls for PDF editing, compression, and conversions. One click
-              shares cleanly without tracking your documents.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button
-              size="md"
-              variant="primary"
-              className="min-h-[44px] font-semibold"
-              onClick={() => {
-                void handleNativeShare();
-              }}
-            >
-              📤 Share Now
-            </Button>
-            <Button
-              size="md"
-              variant="secondary"
-              className="min-h-[44px]"
-              onClick={() => {
-                void handleCopyLink();
-              }}
-            >
-              {copiedLink ? '✓ Link Copied!' : '🔗 Copy Link'}
-            </Button>
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3.5 text-xs font-semibold text-white hover:border-[var(--color-accent-primary)]"
-            >
-              WhatsApp
-            </a>
-            <a
-              href={linkedInHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3.5 text-xs font-semibold text-white hover:border-[var(--color-accent-primary)]"
-            >
-              LinkedIn
-            </a>
-            <a
-              href={xShareHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3.5 text-xs font-semibold text-white hover:border-[var(--color-accent-primary)]"
-            >
-              X / Share
-            </a>
-          </div>
-        </div>
-        {shareNote ? (
-          <p className="mt-3 text-xs text-[var(--color-accent-primary-text)]">{shareNote}</p>
-        ) : null}
-      </Card>
-
       {/* Honest Interactive Feedback & Review Section */}
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-5">
           <Badge variant="success">User Feedback</Badge>
-          <h2 className="mt-3 text-lg font-bold text-white">Rate &amp; Review Your Experience</h2>
+          <h2 className="mt-3 text-lg font-bold text-[var(--color-text-primary)]">
+            Rate &amp; Review Your Experience
+          </h2>
           <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
             Tell us how PDFOLIR worked on your PDFs and which feature you want prioritized next.
           </p>
@@ -234,7 +235,9 @@ export function ShareAndReviewsSection() {
             className="mt-4 space-y-3"
           >
             <div>
-              <span className="mb-1 block text-xs font-medium text-white">Your Rating</span>
+              <span className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]">
+                Your Rating
+              </span>
               <div className="flex gap-1.5" role="group" aria-label="Star rating">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -245,10 +248,10 @@ export function ShareAndReviewsSection() {
                     onClick={() => {
                       setRating(star);
                     }}
-                    className={`flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] border text-lg transition-transform hover:scale-105 ${
+                    className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-md)] border text-lg transition-transform hover:scale-105 ${
                       rating >= star
-                        ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-amber-400'
-                        : 'border-[var(--color-border-default)] bg-black text-[var(--color-text-muted)]'
+                        ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary)]'
+                        : 'border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)]'
                     }`}
                   >
                     ★
@@ -258,7 +261,10 @@ export function ShareAndReviewsSection() {
             </div>
 
             <div>
-              <label htmlFor="review-tool" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="review-tool"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Tool Used
               </label>
               <select
@@ -267,7 +273,7 @@ export function ShareAndReviewsSection() {
                 onChange={(e) => {
                   setToolUsed(e.target.value);
                 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)]"
               >
                 <option value="Edit PDF (Word Mode)">Edit PDF (Word Mode)</option>
                 <option value="Merge PDF">Merge PDF</option>
@@ -279,7 +285,10 @@ export function ShareAndReviewsSection() {
             </div>
 
             <div>
-              <label htmlFor="review-name" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="review-name"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Name (optional)
               </label>
               <input
@@ -290,12 +299,15 @@ export function ShareAndReviewsSection() {
                   setReviewerName(e.target.value);
                 }}
                 placeholder="e.g. Karthik R."
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
               />
             </div>
 
             <div>
-              <label htmlFor="review-comment" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="review-comment"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Your Review
               </label>
               <textarea
@@ -306,7 +318,7 @@ export function ShareAndReviewsSection() {
                   setComment(e.target.value);
                 }}
                 placeholder="How did editing or organizing your PDF work for you?"
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
               />
             </div>
 
@@ -335,7 +347,9 @@ export function ShareAndReviewsSection() {
         <Card className="flex flex-col justify-between p-6 lg:col-span-7">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-white">Recent Feedback</h3>
+              <h3 className="text-base font-bold text-[var(--color-text-primary)]">
+                Recent Feedback
+              </h3>
               <Badge variant="neutral">
                 {submittedReviews.length > 0
                   ? `${String(Math.max(totalPublished, submittedReviews.length))} review${Math.max(totalPublished, submittedReviews.length) === 1 ? '' : 's'}${averageRating > 0 ? ` · ${averageRating.toFixed(1)}★` : ''}`
@@ -344,8 +358,8 @@ export function ShareAndReviewsSection() {
             </div>
 
             {submittedReviews.length === 0 ? (
-              <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] bg-black/50 p-6 text-center">
-                <p className="text-sm font-medium text-white">
+              <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] p-6 text-center">
+                <p className="text-sm font-medium text-[var(--color-text-primary)]">
                   Be the first in this session to leave an honest review!
                 </p>
                 <p className="mt-1.5 text-xs text-[var(--color-text-secondary)]">
@@ -361,13 +375,15 @@ export function ShareAndReviewsSection() {
                     className="rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-white">{rev.reviewerName}</span>
-                      <span className="text-xs text-amber-400">
+                      <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+                        {rev.reviewerName}
+                      </span>
+                      <span className="text-xs text-amber-600">
                         {'★'.repeat(rev.rating)}
                         {'☆'.repeat(5 - rev.rating)}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-[var(--color-accent-primary-text)]">
+                    <p className="mt-1 text-[11px] font-medium text-[var(--color-accent-primary-text)]">
                       {rev.toolUsed} · {rev.createdAtLabel}
                     </p>
                     <p className="mt-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">
@@ -382,6 +398,7 @@ export function ShareAndReviewsSection() {
       </div>
 
       <LeadCaptureCard />
+      {shareCtaBanner}
     </section>
   );
 }

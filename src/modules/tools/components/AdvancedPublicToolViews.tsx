@@ -216,7 +216,7 @@ export function RedactPdfPublicView() {
       ]}
       renderOptions={() => (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-info-border)] bg-black/70 px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-info-border)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs">
             <span className="text-[var(--color-text-secondary)]">
               Want automatic scanning for Emails, Phones, Luhn Cards &amp; SSN/PAN?
             </span>
@@ -228,7 +228,10 @@ export function RedactPdfPublicView() {
             </Link>
           </div>
           <div>
-            <label htmlFor="redact-terms" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="redact-terms"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Sensitive Terms to Scrub (comma or new-line separated)
             </label>
             <textarea
@@ -239,7 +242,7 @@ export function RedactPdfPublicView() {
                 setTermsInput(e.target.value);
               }}
               placeholder="e.g. 123-45-6789, Confidential Project, john@example.com"
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             />
           </div>
           <label className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
@@ -378,7 +381,7 @@ export function HtmlOrUrlToPdfPublicView() {
               }}
               className={`rounded-[var(--radius-md)] border px-3 py-1.5 text-xs font-semibold ${
                 sourceMode === 'url'
-                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
+                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
                   : 'border-[var(--color-border-default)] text-[var(--color-text-secondary)]'
               }`}
             >
@@ -391,7 +394,7 @@ export function HtmlOrUrlToPdfPublicView() {
               }}
               className={`rounded-[var(--radius-md)] border px-3 py-1.5 text-xs font-semibold ${
                 sourceMode === 'file'
-                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
+                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
                   : 'border-[var(--color-border-default)] text-[var(--color-text-secondary)]'
               }`}
             >
@@ -566,7 +569,7 @@ export function PdfFormsPublicView() {
               }}
               className={`rounded-[var(--radius-md)] border px-3 py-1.5 text-xs font-semibold ${
                 mode === 'inspect'
-                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
+                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
                   : 'border-[var(--color-border-default)] text-[var(--color-text-secondary)]'
               }`}
             >
@@ -579,7 +582,7 @@ export function PdfFormsPublicView() {
               }}
               className={`rounded-[var(--radius-md)] border px-3 py-1.5 text-xs font-semibold ${
                 mode === 'fill'
-                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
+                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
                   : 'border-[var(--color-border-default)] text-[var(--color-text-secondary)]'
               }`}
             >
@@ -594,7 +597,7 @@ export function PdfFormsPublicView() {
                 setFieldsJson(e.target.value);
               }}
               aria-label="Form field values JSON"
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black p-3 font-mono text-xs text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] p-3 font-mono text-xs text-[var(--color-text-primary)]"
             />
           ) : null}
         </div>

@@ -45,7 +45,7 @@ interface ToolDef {
 }
 
 const ALL_TOOLS: ToolDef[] = [
-  { id: 'edit-text', label: 'Edit PDF Text (Word Mode)', icon: 'Aa', shortLabel: 'Edit Text' },
+  { id: 'edit-text', label: 'Edit / Replace Words', icon: 'Aa', shortLabel: 'Edit Text' },
   { id: 'text', label: 'Add Text Box', icon: 'T', shortLabel: 'Add Text' },
   { id: 'select', label: 'Select / Scroll', icon: '↖', shortLabel: 'Select' },
   { id: 'draw', label: 'Freehand / Sign', icon: '✏', shortLabel: 'Draw' },
@@ -56,14 +56,14 @@ const ALL_TOOLS: ToolDef[] = [
   { id: 'circle', label: 'Circle / Ellipse', icon: '○', shortLabel: 'Circle' },
   { id: 'arrow', label: 'Arrow', icon: '→', shortLabel: 'Arrow' },
   { id: 'stamp', label: 'Stamp', icon: '🔖', shortLabel: 'Stamp' },
-  { id: 'eraser', label: 'Eraser', icon: '✕', shortLabel: 'Erase' },
+  { id: 'eraser', label: 'Erase / Whiteout', icon: '✕', shortLabel: 'Erase' },
 ];
 
 const MOBILE_PRIMARY: EditorTool[] = ['edit-text', 'text', 'select', 'draw', 'highlight'];
 
 const COLOR_PRESETS = [
-  '#111827',
-  '#8B5CF6',
+  '#1C1917',
+  '#9A3412',
   '#EF4444',
   '#F59E0B',
   '#10B981',
@@ -159,7 +159,7 @@ export function EditorToolbar({
             onChange={(e) => {
               onFontFamilyChange(e.target.value as EditorFontFamily);
             }}
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-black px-2.5 py-1.5 text-xs text-white"
+            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2.5 py-1.5 text-xs text-[var(--color-text-primary)]"
           >
             <option value="helvetica">Helvetica (Sans)</option>
             <option value="times">Times Roman (Serif)</option>
@@ -177,7 +177,7 @@ export function EditorToolbar({
                 onClick={() => {
                   onFontSizeChange(Math.max(8, activeFontSize - 2));
                 }}
-                className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-strong)] bg-black text-xs text-white"
+                className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-primary)] hover:bg-[var(--color-bg-peach)]/40"
               >
                 -
               </button>
@@ -187,7 +187,7 @@ export function EditorToolbar({
                 onClick={() => {
                   onFontSizeChange(Math.min(64, activeFontSize + 2));
                 }}
-                className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-strong)] bg-black text-xs text-white"
+                className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-primary)] hover:bg-[var(--color-bg-peach)]/40"
               >
                 +
               </button>
@@ -203,8 +203,8 @@ export function EditorToolbar({
               }}
               className={`min-h-[36px] flex-1 rounded border text-xs font-bold ${
                 activeBold
-                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
-                  : 'border-[var(--color-border-default)] bg-black text-[var(--color-text-secondary)]'
+                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
+                  : 'border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]'
               }`}
             >
               B
@@ -217,8 +217,8 @@ export function EditorToolbar({
               }}
               className={`min-h-[36px] flex-1 rounded border text-xs italic ${
                 activeItalic
-                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
-                  : 'border-[var(--color-border-default)] bg-black text-[var(--color-text-secondary)]'
+                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
+                  : 'border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]'
               }`}
             >
               I
@@ -265,8 +265,8 @@ export function EditorToolbar({
                 }}
                 className={`rounded border px-2 py-1 text-[11px] font-semibold uppercase ${
                   activeStampType === st
-                    ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
-                    : 'border-[var(--color-border-default)] bg-black text-[var(--color-text-secondary)]'
+                    ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
+                    : 'border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]'
                 }`}
               >
                 {st}
@@ -290,8 +290,8 @@ export function EditorToolbar({
           🖼 Add Image / Logo
         </Button>
 
-        <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/60 p-2.5">
-          <label className="flex items-center justify-between text-xs font-medium text-white">
+        <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-2.5">
+          <label className="flex items-center justify-between text-xs font-medium text-[var(--color-text-primary)]">
             <span>Watermark</span>
             <input
               type="checkbox"
@@ -311,13 +311,13 @@ export function EditorToolbar({
                 onWatermarkChange({ ...watermark, text: e.target.value });
               }}
               placeholder="Watermark text"
-              className="w-full rounded border border-[var(--color-border-strong)] bg-black px-2 py-1 text-xs text-white"
+              className="w-full rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-2 py-1 text-xs text-[var(--color-text-primary)]"
             />
           ) : null}
         </div>
 
-        <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/60 p-2.5">
-          <label className="flex items-center justify-between text-xs font-medium text-white">
+        <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-2.5">
+          <label className="flex items-center justify-between text-xs font-medium text-[var(--color-text-primary)]">
             <span>Page Numbers</span>
             <input
               type="checkbox"
@@ -338,7 +338,7 @@ export function EditorToolbar({
                   position: e.target.value as PageNumberConfig['position'],
                 });
               }}
-              className="w-full rounded border border-[var(--color-border-strong)] bg-black px-2 py-1 text-xs text-white"
+              className="w-full rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-2 py-1 text-xs text-[var(--color-text-primary)]"
             >
               <option value="bottom-center">Bottom Center</option>
               <option value="bottom-right">Bottom Right</option>
@@ -379,7 +379,7 @@ export function EditorToolbar({
               aria-label="Undo"
               disabled={!canUndo}
               onClick={onUndo}
-              className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-default)] bg-black text-sm text-white disabled:opacity-35"
+              className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-sm text-[var(--color-text-primary)] disabled:opacity-35"
             >
               ↩
             </button>
@@ -388,7 +388,7 @@ export function EditorToolbar({
               aria-label="Redo"
               disabled={!canRedo}
               onClick={onRedo}
-              className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-default)] bg-black text-sm text-white disabled:opacity-35"
+              className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-sm text-[var(--color-text-primary)] disabled:opacity-35"
             >
               ↪
             </button>
@@ -408,8 +408,8 @@ export function EditorToolbar({
                 }}
                 className={`flex min-h-[40px] items-center gap-2 rounded-[var(--radius-md)] border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                   active
-                    ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
-                    : 'border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)] hover:text-white'
+                    ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] font-semibold text-[var(--color-accent-primary-text)]'
+                    : 'border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 <span className={tool.id === 'underline' ? 'underline' : undefined}>
@@ -436,7 +436,7 @@ export function EditorToolbar({
           aria-label="Undo"
           disabled={!canUndo}
           onClick={onUndo}
-          className="flex h-11 min-w-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black text-base text-white disabled:opacity-35"
+          className="flex h-11 min-w-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-base text-[var(--color-text-primary)] disabled:opacity-35"
         >
           ↩
         </button>
@@ -455,7 +455,7 @@ export function EditorToolbar({
               }}
               className={`flex h-11 min-w-[54px] shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] border px-2 text-[11px] font-medium ${
                 active
-                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
+                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] font-semibold text-[var(--color-accent-primary-text)]'
                   : 'border-transparent text-[var(--color-text-secondary)]'
               }`}
             >
@@ -483,8 +483,8 @@ export function EditorToolbar({
           }}
           className={`flex h-11 min-w-[52px] shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] border px-2 text-[11px] font-medium ${
             mobileSheetOpen
-              ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
-              : 'border-[var(--color-border-default)] text-white'
+              ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
+              : 'border-[var(--color-border-strong)] text-[var(--color-text-primary)]'
           }`}
         >
           <span className="text-sm leading-none">⋯</span>
@@ -500,7 +500,9 @@ export function EditorToolbar({
           className="fixed inset-x-0 bottom-16 z-40 flex max-h-[65vh] flex-col gap-4 overflow-y-auto rounded-t-2xl border-t border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-4 shadow-2xl lg:hidden"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">All Tools &amp; Styles</h2>
+            <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+              All Tools &amp; Styles
+            </h2>
             <button
               type="button"
               onClick={() => {
@@ -525,7 +527,7 @@ export function EditorToolbar({
                   }}
                   className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-2 py-2 text-xs font-medium ${
                     active
-                      ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] text-white'
+                      ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary-soft)] font-semibold text-[var(--color-accent-primary-text)]'
                       : 'border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)]'
                   }`}
                 >

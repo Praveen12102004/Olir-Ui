@@ -1,6 +1,6 @@
 /* PDFOLIR Static Asset Service Worker — NEVER caches /api/ routes or user documents */
-const CACHE_NAME = 'pdfolir-static-v1';
-const PRECACHE_ASSETS = ['/', '/manifest.webmanifest'];
+const CACHE_NAME = 'pdfolir-static-v2';
+const PRECACHE_ASSETS = ['/', '/manifest.webmanifest', '/pdf-olir-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

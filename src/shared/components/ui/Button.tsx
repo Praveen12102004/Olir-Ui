@@ -11,9 +11,9 @@ const VARIANT_CLASSES: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary:
     'bg-[var(--color-accent-primary)] text-white shadow-[var(--shadow-accent-glow)] hover:bg-[var(--color-accent-primary-hover)] disabled:opacity-50',
   secondary:
-    'border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-bg-elevated)] disabled:opacity-50',
+    'border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-bg-subtle)] disabled:opacity-50',
   ghost:
-    'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-white disabled:opacity-50',
+    'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-peach)]/50 hover:text-[var(--color-text-primary)] disabled:opacity-50',
   danger:
     'border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] text-[var(--color-danger-text)] hover:opacity-90 disabled:opacity-50',
 };

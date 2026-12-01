@@ -156,13 +156,13 @@ export function AdSlot({ placement, className = '' }: AdSlotProps) {
               {labelText}
             </span>
             {loopCreatives.length > 1 ? (
-              <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-[var(--color-text-muted)]">
+              <span className="rounded bg-[var(--color-bg-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--color-text-muted)]">
                 Loop {String((activeIndex % loopCreatives.length) + 1)}/
                 {String(loopCreatives.length)}
               </span>
             ) : null}
           </div>
-          <p className="text-sm font-semibold text-white">{headlineText}</p>
+          <p className="text-sm font-semibold text-[var(--color-text-primary)]">{headlineText}</p>
           <p className="text-xs text-[var(--color-text-muted)]">{bodyText}</p>
         </div>
 
@@ -173,11 +173,9 @@ export function AdSlot({ placement, className = '' }: AdSlotProps) {
                 type="button"
                 aria-label="Previous sponsor ad"
                 onClick={() => {
-                  setActiveIndex((prev) =>
-                    prev === 0 ? loopCreatives.length - 1 : prev - 1,
-                  );
+                  setActiveIndex((prev) => (prev === 0 ? loopCreatives.length - 1 : prev - 1));
                 }}
-                className="flex h-7 w-7 items-center justify-center rounded border border-[var(--color-border-strong)] bg-black/70 text-xs text-[var(--color-text-secondary)] hover:text-white cursor-pointer"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               >
                 ‹
               </button>
@@ -187,7 +185,7 @@ export function AdSlot({ placement, className = '' }: AdSlotProps) {
                 onClick={() => {
                   setActiveIndex((prev) => (prev + 1) % loopCreatives.length);
                 }}
-                className="flex h-7 w-7 items-center justify-center rounded border border-[var(--color-border-strong)] bg-black/70 text-xs text-[var(--color-text-secondary)] hover:text-white cursor-pointer"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               >
                 ›
               </button>

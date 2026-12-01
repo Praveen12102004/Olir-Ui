@@ -7,7 +7,7 @@ import {
   type ChangeEvent,
   type DragEvent,
 } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { useAuth } from '@/modules/auth';
 import {
@@ -112,7 +112,9 @@ export function PdfEditorPage() {
   });
 
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
+  const isAnnotatorRoute = location.pathname === ROUTES.TOOL_ANNOTATOR;
   const requestedDocId = searchParams.get('doc');
   const isChainedOpen = searchParams.get('chained') === '1';
   const { user, organisations } = useAuth();
@@ -138,10 +140,15 @@ export function PdfEditorPage() {
   const [showZeroKnowledgeShare, setShowZeroKnowledgeShare] = useState(false);
   const [isSavingToLibrary, setIsSavingToLibrary] = useState(false);
   const [librarySaveSuccess, setLibrarySaveSuccess] = useState(false);
+  const [ocrStatusByPage, setOcrStatusByPage] = useState<
+    Record<number, 'idle' | 'scanning' | 'done' | 'unavailable'>
+  >({});
+  const [ocrRetryTick, setOcrRetryTick] = useState(0);
 
   const docsQuery = useDocumentsQuery(activeOrg?.id, '');
   const editor = useEditorState();
   const resetEditorAll = editor.resetAll;
+  const setEditorTool = editor.setTool;
   const undoEditor = editor.undo;
   const redoEditor = editor.redo;
   const deleteSelectedAnnotation = editor.deleteAnnotation;
@@ -162,6 +169,11 @@ export function PdfEditorPage() {
         const doc = await loadPdfJsDocument(bytes);
         setLoadingPct(95);
         resetEditorAll();
+        if (isAnnotatorRoute) {
+          setEditorTool('highlight');
+        }
+        setOcrStatusByPage({});
+        setOcrRetryTick(0);
         setSourceBytes(bytes);
         setSourceFilename(filename);
         setPdfDocProxy(doc);
@@ -179,12 +191,21 @@ export function PdfEditorPage() {
         setStage('starting');
       }
     },
-    [resetEditorAll],
+    [isAnnotatorRoute, resetEditorAll, setEditorTool],
   );
 
   const handlePageSizeDetected = useCallback((size: { width: number; height: number }) => {
     setBasePageWidth(size.width);
   }, []);
+
+  const handleOcrStatusChange = useCallback(
+    (pageIdx: number, status: 'idle' | 'scanning' | 'done' | 'unavailable') => {
+      setOcrStatusByPage((prev) =>
+        prev[pageIdx] === status ? prev : { ...prev, [pageIdx]: status },
+      );
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!isChainedOpen || sourceBytes !== null) {
@@ -376,9 +397,12 @@ export function PdfEditorPage() {
   }, [editor.annotations, editor.textBlocksByPage]);
 
   const currentBlocks = editor.textBlocksByPage[editor.currentPageIndex] ?? [];
+  const currentOcrStatus = ocrStatusByPage[editor.currentPageIndex] ?? 'idle';
+  const hasNativeOrOcrBlocks = currentBlocks.some((b) => b.source !== 'visual');
+  const hasVisualBlocksOnly = currentBlocks.length > 0 && !hasNativeOrOcrBlocks;
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-[1560px] px-3 py-5 sm:px-6 sm:py-8 lg:px-10">
       <input
         ref={fileInputRef}
         type="file"
@@ -396,12 +420,12 @@ export function PdfEditorPage() {
         </div>
       ) : null}
 
-      {/* STAGE 1: Starting / Hero Upload Screen (clean dark violet original theme) */}
+      {/* STAGE 1: Starting / Hero Upload Screen (warm cream editorial theme) */}
       {stage === 'starting' ? (
         <div className="space-y-8">
           <div className="mx-auto max-w-3xl text-center">
             <Badge variant="accent">100% Free · Browser Private · Mobile &amp; Desktop</Badge>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl">
               Edit PDF Documents
             </h1>
             <p className="mt-3 text-sm text-[var(--color-text-secondary)] sm:text-base">
@@ -518,7 +542,7 @@ export function PdfEditorPage() {
               >
                 ← Change File
               </Button>
-              <span className="truncate text-xs font-semibold text-white sm:text-sm">
+              <span className="truncate text-xs font-semibold text-[var(--color-text-primary)] sm:text-sm">
                 {sourceFilename}
               </span>
               <Badge variant="accent">
@@ -554,7 +578,7 @@ export function PdfEditorPage() {
                 onClick={() => {
                   setZoom((z) => Math.max(0.35, Number((z - 0.15).toFixed(2))));
                 }}
-                className="min-h-[34px] min-w-[34px] rounded border border-[var(--color-border-default)] bg-black px-2 text-xs text-white"
+                className="min-h-[34px] min-w-[34px] rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2 text-xs text-[var(--color-text-primary)] hover:bg-[var(--color-bg-peach)]/50"
               >
                 -
               </button>
@@ -567,7 +591,7 @@ export function PdfEditorPage() {
                 onClick={() => {
                   setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))));
                 }}
-                className="min-h-[34px] min-w-[34px] rounded border border-[var(--color-border-default)] bg-black px-2 text-xs text-white"
+                className="min-h-[34px] min-w-[34px] rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2 text-xs text-[var(--color-text-primary)] hover:bg-[var(--color-bg-peach)]/50"
               >
                 +
               </button>
@@ -579,7 +603,7 @@ export function PdfEditorPage() {
                   const fit = Math.max(0.4, Math.min(1.6, targetW / Math.max(200, basePageWidth)));
                   setZoom(Number(fit.toFixed(2)));
                 }}
-                className="min-h-[34px] rounded border border-[var(--color-border-default)] bg-black px-2.5 text-xs text-[var(--color-text-secondary)] hover:text-white"
+                className="min-h-[34px] rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2.5 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               >
                 Fit
               </button>
@@ -600,32 +624,51 @@ export function PdfEditorPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-info-border)] bg-[var(--color-info-bg)] px-3 py-2 text-xs text-[var(--color-info-text)]">
             <span>
               {editor.activeTool === 'edit-text'
-                ? currentBlocks.length > 0
-                  ? `Word Mode Active (${String(currentBlocks.length)} editable lines detected on Page ${String(editor.currentPageIndex + 1)}): Click any outlined text line to edit or erase, or click blank space to type.`
-                  : `Page ${String(editor.currentPageIndex + 1)} appears scanned or image-based (0 native text lines): Click anywhere on the page to type over it directly, or run OCR PDF first.`
-                : editor.activeTool === 'text'
-                  ? 'Tap anywhere on the page to place a new text box.'
-                  : editor.activeTool === 'select'
-                    ? 'Select / Scroll Mode: Drag added items to move them, or scroll comfortably on mobile.'
-                    : `Active tool: ${editor.activeTool}. Draw or tap on the page canvas.`}
+                ? currentOcrStatus === 'scanning'
+                  ? `Reading Page ${String(editor.currentPageIndex + 1)} words via offline OCR... You can already click any outlined box or drag across any word below.`
+                  : currentBlocks.length > 0
+                    ? hasNativeOrOcrBlocks
+                      ? `Word Mode Active (${String(currentBlocks.length)} editable lines on Page ${String(editor.currentPageIndex + 1)}): Click any outlined text line to edit/erase directly like Word, or drag across any area to replace.`
+                      : `Visual Word Mode Active (${String(currentBlocks.length)} detected text regions on Page ${String(editor.currentPageIndex + 1)}): Click any dashed line box or word directly to whiteout & replace, or click Re-scan Page Words (OCR).`
+                    : `Page ${String(editor.currentPageIndex + 1)} is image/scanned (0 lines detected): Click or drag across any word below to whiteout & replace it directly.`
+                : editor.activeTool === 'eraser'
+                  ? 'Whiteout & Erase Mode: Click added items or existing words to whiteout, or drag across any area to erase it.'
+                  : editor.activeTool === 'text'
+                    ? 'Tap anywhere to type, or drag across an existing word to cover & replace it.'
+                    : editor.activeTool === 'select'
+                      ? 'Select / Scroll Mode: Drag added items to move them, or scroll comfortably on mobile.'
+                      : `Active tool: ${editor.activeTool}. Draw or tap on the page canvas.`}
             </span>
-            {editor.activeTool === 'edit-text' && currentBlocks.length === 0 ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  if (sourceBytes) {
-                    const copy = new Uint8Array(sourceBytes.byteLength);
-                    copy.set(sourceBytes);
-                    stageFilesForNextTool([
-                      new File([copy], sourceFilename, { type: 'application/pdf' }),
-                    ]);
-                  }
-                  void navigate(`${ROUTES.TOOL_OCR}?chained=1`);
-                }}
-              >
-                Run OCR → Word Mode
-              </Button>
+            {editor.activeTool === 'edit-text' &&
+            (currentBlocks.length === 0 || hasVisualBlocksOnly) ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  isLoading={currentOcrStatus === 'scanning'}
+                  onClick={() => {
+                    setOcrRetryTick((t) => t + 1);
+                  }}
+                >
+                  Auto-Read Page Words (OCR)
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    if (sourceBytes) {
+                      const copy = new Uint8Array(sourceBytes.byteLength);
+                      copy.set(sourceBytes);
+                      stageFilesForNextTool([
+                        new File([copy], sourceFilename, { type: 'application/pdf' }),
+                      ]);
+                    }
+                    void navigate(`${ROUTES.TOOL_OCR}?chained=1`);
+                  }}
+                >
+                  OCR Full PDF
+                </Button>
+              </div>
             ) : null}
           </div>
 
@@ -641,7 +684,7 @@ export function PdfEditorPage() {
               }}
             />
 
-            <div className="min-w-0 flex-1 overflow-auto rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-neutral-950 p-3 sm:p-6">
+            <div className="min-w-0 flex-1 overflow-auto rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[#EDE5D8] p-3 sm:p-6">
               <EditorCanvas
                 pdfDoc={pdfDocProxy}
                 currentPageIndex={editor.currentPageIndex}
@@ -667,6 +710,8 @@ export function PdfEditorPage() {
                 onSelectAnnotation={editor.selectAnnotation}
                 onUpdateAnnotation={editor.updateAnnotation}
                 onDeleteAnnotation={editor.deleteAnnotation}
+                onOcrStatusChange={handleOcrStatusChange}
+                ocrRetryTick={ocrRetryTick}
               />
             </div>
 
@@ -715,7 +760,9 @@ export function PdfEditorPage() {
             <div className="flex justify-center">
               <Badge variant="success">Ready for Download · 100% Free</Badge>
             </div>
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">Your edited PDF is ready!</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl">
+              Your edited PDF is ready!
+            </h2>
             <p className="text-sm text-[var(--color-text-secondary)]">
               Output size: {(exportedBytes.byteLength / 1024).toFixed(1)} KB · Generated safely
               inside your browser sandbox.

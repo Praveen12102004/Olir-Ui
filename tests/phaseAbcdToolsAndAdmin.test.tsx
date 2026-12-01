@@ -331,7 +331,9 @@ describe('Phase A/B/C/D Public Worker Tools, Live AdSlot, and Admin RBAC', () =>
 
     await user.click(screen.getByRole('tab', { name: /ad maintenance/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Master Ad Kill-Switch, Placement Controls & Loop Timing/i)).toBeVisible();
+      expect(
+        screen.getByText(/Master Ad Kill-Switch, Placement Controls & Loop Timing/i),
+      ).toBeVisible();
       expect(screen.getAllByText('Encrypt Before Cloud Sync').length).toBeGreaterThanOrEqual(1);
     });
 
@@ -558,7 +560,10 @@ describe('Phase A/B/C/D Public Worker Tools, Live AdSlot, and Admin RBAC', () =>
     await user.type(screen.getByLabelText(/Company \/ Brand Name/i), 'Nova Storage');
     await user.type(screen.getByLabelText(/^Contact Email$/i), 'ads@novastorage.example');
     await user.type(screen.getByLabelText(/Ad Headline/i), 'Nova Private Backup');
-    await user.type(screen.getByLabelText(/Target Landing URL/i), 'https://novastorage.example.org');
+    await user.type(
+      screen.getByLabelText(/Target Landing URL/i),
+      'https://novastorage.example.org',
+    );
     await user.type(
       screen.getByLabelText(/Ad Copy/i),
       'Backup enterprise PDFs securely with zero tracking.',

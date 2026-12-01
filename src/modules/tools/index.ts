@@ -4,4 +4,6 @@ export { ToolsCatalogPage } from './pages/ToolsCatalogPage';
 export { VerifySignaturePage } from './pages/VerifySignaturePage';
 export { AutoPiiShieldPublicView } from './components/AutoPiiShieldPublicView';
 export { CompareDiffInteractiveView } from './components/CompareDiffInteractiveView';
+export { ProblemSolverBar } from './components/EasyProblemSolverViews';
 export { QaHealthAndFixPublicView } from './components/QaHealthAndFixPublicView';
+export { stageFilesForNextTool } from './utils/toolChainTransfer';

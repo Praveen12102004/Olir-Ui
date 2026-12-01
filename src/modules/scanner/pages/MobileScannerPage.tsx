@@ -195,7 +195,9 @@ export function MobileScannerPage() {
     <div className="mx-auto max-w-md space-y-5 px-4 py-6">
       <div className="text-center space-y-2">
         <Badge variant="accent">PDFOLIR Mobile Scanner</Badge>
-        <h1 className="text-2xl font-extrabold text-white">Send Document Pages to Desktop</h1>
+        <h1 className="text-2xl font-extrabold text-[var(--color-text-primary)]">
+          Send Document Pages to Desktop
+        </h1>
         <p className="text-xs text-[var(--color-text-secondary)]">
           Room {roomId.slice(0, 8)}… · {sentCount} page(s) sent this session
         </p>
@@ -214,7 +216,10 @@ export function MobileScannerPage() {
         ) : null}
 
         <div>
-          <label htmlFor="scan-filter" className="mb-1 block text-xs font-medium text-white">
+          <label
+            htmlFor="scan-filter"
+            className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+          >
             Document Clarity Enhancement
           </label>
           <select
@@ -223,7 +228,7 @@ export function MobileScannerPage() {
             onChange={(e) => {
               setFilterMode(e.target.value as ScanFilterMode);
             }}
-            className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+            className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
           >
             <option value="contrast-boost">Crisp Color Document Boost (Recommended)</option>
             <option value="bw-document">Clean B&amp;W Text Contrast</option>
@@ -237,7 +242,7 @@ export function MobileScannerPage() {
               ref={videoRef}
               playsInline
               muted
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-brand-dark)]"
             />
             <Button
               size="lg"
@@ -280,7 +285,7 @@ export function MobileScannerPage() {
         </label>
 
         {statusMsg ? (
-          <div className="rounded-[var(--radius-md)] border border-[var(--color-success-border)] bg-black/80 p-3 text-xs text-emerald-300">
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-3 text-xs text-[var(--color-success-text)]">
             {statusMsg}
           </div>
         ) : null}

@@ -141,7 +141,7 @@ export function CompareDiffInteractiveView() {
           <Badge variant="accent">Interactive Diff Studio</Badge>
           <Badge variant="success">Synced Split-Screen Viewer</Badge>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
           Compare PDF Versions Side-by-Side
         </h1>
         <p className="mx-auto max-w-2xl text-sm text-[var(--color-text-secondary)]">
@@ -155,7 +155,10 @@ export function CompareDiffInteractiveView() {
       <Card className="space-y-4 p-6">
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="cmp-left" className="mb-1.5 block text-xs font-medium text-white">
+            <label
+              htmlFor="cmp-left"
+              className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Baseline Document (Version A)
             </label>
             <input
@@ -166,11 +169,14 @@ export function CompareDiffInteractiveView() {
                 setLeftFile(e.target.files?.[0] ?? null);
                 setReport(null);
               }}
-              className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+              className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
             />
           </div>
           <div>
-            <label htmlFor="cmp-right" className="mb-1.5 block text-xs font-medium text-white">
+            <label
+              htmlFor="cmp-right"
+              className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Revised Document (Version B)
             </label>
             <input
@@ -181,7 +187,7 @@ export function CompareDiffInteractiveView() {
                 setRightFile(e.target.files?.[0] ?? null);
                 setReport(null);
               }}
-              className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+              className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
             />
           </div>
         </div>
@@ -238,7 +244,7 @@ export function CompareDiffInteractiveView() {
         <Card className="space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-default)] pb-3">
             <div>
-              <h2 className="text-base font-bold text-white">{summary}</h2>
+              <h2 className="text-base font-bold text-[var(--color-text-primary)]">{summary}</h2>
               <p className="text-xs text-[var(--color-text-secondary)]">
                 Viewing Page {String(activePageNum)} of {String(maxPages)} · Visual diff:{' '}
                 {String(currentDetail?.visual_diff_percent ?? 0)}% · +
@@ -289,7 +295,7 @@ export function CompareDiffInteractiveView() {
               <p className="text-xs font-semibold uppercase text-[var(--color-text-secondary)]">
                 Baseline · {leftFile?.name} (Page {String(activePageNum)})
               </p>
-              <div className="flex min-h-[260px] items-center justify-center overflow-auto rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/70 p-2">
+              <div className="flex min-h-[260px] items-center justify-center overflow-auto rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-2">
                 <canvas ref={leftCanvasRef} className="max-w-full rounded bg-white shadow" />
               </div>
             </div>
@@ -297,14 +303,14 @@ export function CompareDiffInteractiveView() {
               <p className="text-xs font-semibold uppercase text-[var(--color-accent-primary-text)]">
                 Revised · {rightFile?.name} (Page {String(activePageNum)})
               </p>
-              <div className="flex min-h-[260px] items-center justify-center overflow-auto rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/70 p-2">
+              <div className="flex min-h-[260px] items-center justify-center overflow-auto rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-2">
                 <canvas ref={rightCanvasRef} className="max-w-full rounded bg-white shadow" />
               </div>
             </div>
           </div>
 
           {currentDetail?.hunks && currentDetail.hunks.length > 0 ? (
-            <div className="rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/80 p-4">
+            <div className="rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-primary-text)]">
                 Page {String(activePageNum)} Inline Semantic Diff
               </p>
@@ -312,7 +318,10 @@ export function CompareDiffInteractiveView() {
                 {currentDetail.hunks.map((hunk, idx) => {
                   if (hunk.op === 'add') {
                     return (
-                      <span key={idx} className="rounded bg-emerald-950/80 px-0.5 text-emerald-300">
+                      <span
+                        key={idx}
+                        className="rounded bg-[var(--color-success-bg)] px-0.5 text-[var(--color-success-text)]"
+                      >
                         {hunk.text}
                       </span>
                     );
@@ -321,7 +330,7 @@ export function CompareDiffInteractiveView() {
                     return (
                       <span
                         key={idx}
-                        className="rounded bg-red-950/80 px-0.5 text-red-300 line-through"
+                        className="rounded bg-[var(--color-danger-bg)] px-0.5 text-[var(--color-danger-text)] line-through"
                       >
                         {hunk.text}
                       </span>

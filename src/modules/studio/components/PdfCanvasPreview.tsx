@@ -103,7 +103,9 @@ export function PdfCanvasPreview({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-default)] pb-3">
         <div className="flex min-w-0 items-center gap-2">
           <Badge variant="accent">PDF.js Preview</Badge>
-          <span className="truncate text-sm font-medium text-white">{documentTitle}</span>
+          <span className="truncate text-sm font-medium text-[var(--color-text-primary)]">
+            {documentTitle}
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -159,9 +161,9 @@ export function PdfCanvasPreview({
           {activeError}
         </Alert>
       ) : (
-        <div className="relative flex min-h-[340px] items-center justify-center overflow-auto rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black p-4">
+        <div className="relative flex min-h-[340px] items-center justify-center overflow-auto rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-4">
           {isBusy ? (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70">
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/75">
               <Spinner label="Rendering PDF page..." />
             </div>
           ) : null}

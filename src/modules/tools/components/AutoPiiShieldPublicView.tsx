@@ -152,7 +152,7 @@ export function AutoPiiShieldPublicView() {
           <Badge variant="accent">Auto-PII Scrub Shield</Badge>
           <Badge variant="success">Destructive Stream Redaction</Badge>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
           Pre-Send PII Shield &amp; Metadata Wiper
         </h1>
         <p className="mx-auto max-w-2xl text-sm text-[var(--color-text-secondary)]">
@@ -166,7 +166,10 @@ export function AutoPiiShieldPublicView() {
 
       <Card className="space-y-5 p-6">
         <div>
-          <label htmlFor="pii-shield-input" className="mb-1.5 block text-xs font-medium text-white">
+          <label
+            htmlFor="pii-shield-input"
+            className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+          >
             Select PDF to Audit Before Sharing
           </label>
           <input
@@ -180,7 +183,7 @@ export function AutoPiiShieldPublicView() {
               setScrubbedResult(null);
               setErrorMsg(null);
             }}
-            className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+            className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <Button
@@ -257,7 +260,7 @@ export function AutoPiiShieldPublicView() {
         <Card className="space-y-4 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
                 Detected Candidates ({scanReport.total_sensitive_matches})
               </h2>
               <p className="text-xs text-[var(--color-text-secondary)]">
@@ -297,10 +300,12 @@ export function AutoPiiShieldPublicView() {
               return (
                 <div
                   key={key}
-                  className="rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/60 p-3 space-y-2"
+                  className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-white">{label}</span>
+                    <span className="text-xs font-semibold text-[var(--color-text-primary)]">
+                      {label}
+                    </span>
                     <Badge variant={items.length > 0 ? tone : 'neutral'}>
                       {String(items.length)} found
                     </Badge>
@@ -312,7 +317,7 @@ export function AutoPiiShieldPublicView() {
                       {items.map((term) => (
                         <label
                           key={`${key}:${term}`}
-                          className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-0.5 text-xs text-[var(--color-text-secondary)] hover:bg-white/5"
+                          className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-0.5 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-surface)]"
                         >
                           <input
                             type="checkbox"
@@ -333,7 +338,7 @@ export function AutoPiiShieldPublicView() {
           </div>
 
           <div className="space-y-3 border-t border-[var(--color-border-default)] pt-3">
-            <label className="flex items-center gap-2 text-xs text-white">
+            <label className="flex items-center gap-2 text-xs text-[var(--color-text-primary)]">
               <input
                 type="checkbox"
                 checked={wipeMetadata}
@@ -351,7 +356,7 @@ export function AutoPiiShieldPublicView() {
                 setExtraTermsText(e.target.value);
               }}
               placeholder="Optional extra terms or client names to scrub (comma separated)..."
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)]"
             />
           </div>
         </Card>
@@ -360,7 +365,9 @@ export function AutoPiiShieldPublicView() {
       {scrubbedResult ? (
         <Card className="border-[var(--color-success-border)] p-6 text-center space-y-3">
           <Badge variant="success">Destructive Redaction Complete</Badge>
-          <h3 className="text-xl font-bold text-white">{scrubbedResult.summary}</h3>
+          <h3 className="text-xl font-bold text-[var(--color-text-primary)]">
+            {scrubbedResult.summary}
+          </h3>
           <Button
             size="lg"
             variant="primary"

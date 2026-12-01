@@ -40,7 +40,7 @@ export function ProcessingResultBanner({
               <Badge variant="success">Verified Cloud Worker Output</Badge>
               <Badge variant="neutral">Job {cloudJob.status}</Badge>
             </div>
-            <h3 className="mt-2 text-base font-semibold text-white">
+            <h3 className="mt-2 text-base font-semibold text-[var(--color-text-primary)]">
               {cloudJob.tool_key.replaceAll('_', ' ')} completed
             </h3>
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
@@ -78,7 +78,7 @@ export function ProcessingResultBanner({
           <Badge variant="accent">Browser Sandbox Output (pdf-lib)</Badge>
           <Badge variant="success">Instant Local Generation</Badge>
         </div>
-        <h3 className="mt-2 text-base font-semibold text-white">
+        <h3 className="mt-2 text-base font-semibold text-[var(--color-text-primary)]">
           Your processed PDF is verified and ready
         </h3>
         <div className="mt-4 flex flex-wrap gap-2">

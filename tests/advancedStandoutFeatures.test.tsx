@@ -332,6 +332,28 @@ describe('Standout Speed, Security & Differentiator Features', () => {
     await waitFor(() => {
       expect(screen.getByPlaceholderText('Type text...')).toBeVisible();
     });
+
+    if (overlayDiv) {
+      fireEvent.pointerDown(overlayDiv, { clientX: 120, clientY: 260, pointerId: 2 });
+      fireEvent.pointerMove(overlayDiv, { clientX: 280, clientY: 288, pointerId: 2 });
+      fireEvent.pointerUp(overlayDiv, { clientX: 280, clientY: 288, pointerId: 2 });
+    }
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Replace Text' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Erase Only' })).toBeVisible();
+    });
+
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText('Type text...'), 'Updated Report Date');
+    await user.click(screen.getByRole('button', { name: 'Replace Text' }));
+    expect(commonProps.onAddAnnotation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'text',
+        text: 'Updated Report Date',
+        bgColor: '#FFFFFF',
+      }),
+    );
   });
 
   it('generates real browser-side sample PDFs for Word Mode, Auto-PII Shield, QA Health, and Signature Verify', async () => {
@@ -346,5 +368,128 @@ describe('Standout Speed, Security & Differentiator Features', () => {
     const { file: signedSample, expectedSha256 } = await generateSampleSignedPdfFile();
     expect(signedSample.name).toBe('pdfolir-sample-signed.pdf');
     expect(expectedSha256).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it('detects visual ink line blocks and snaps clicked words on scanned canvas pixels cleanly', () => {
+    const W = 240;
+    const H = 160;
+    const rgba = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < W * H; i += 1) {
+      rgba[i * 4] = 255;
+      rgba[i * 4 + 1] = 255;
+      rgba[i * 4 + 2] = 255;
+      rgba[i * 4 + 3] = 255;
+    }
+
+    // Paint dark printed-text stripes inside y=[50..64], x=[40..150] (checkered ink glyphs, not solid bar)
+    for (let y = 50; y <= 64; y += 1) {
+      for (let x = 40; x <= 150; x += 1) {
+        if ((x - 40) % 18 < 12 && ((x + y) % 3 !== 0 || y % 4 === 0)) {
+          const idx = (y * W + x) * 4;
+          rgba[idx] = 17;
+          rgba[idx + 1] = 24;
+          rgba[idx + 2] = 39;
+        }
+      }
+    }
+    // Paint a full-height 1px vertical page frame rule at x=8 that must be ignored cleanly
+    for (let y = 4; y < H - 4; y += 1) {
+      const idx = (y * W + 8) * 4;
+      rgba[idx] = 20;
+      rgba[idx + 1] = 20;
+      rgba[idx + 2] = 20;
+    }
+
+    const fakeCanvas = {
+      width: W,
+      height: H,
+      getContext: () => ({
+        getImageData: (sx: number, sy: number, sw: number, sh: number) => {
+          const slice = new Uint8ClampedArray(sw * sh * 4);
+          for (let yy = 0; yy < sh; yy += 1) {
+            for (let xx = 0; xx < sw; xx += 1) {
+              const srcX = Math.max(0, Math.min(W - 1, sx + xx));
+              const srcY = Math.max(0, Math.min(H - 1, sy + yy));
+              const sIdx = (srcY * W + srcX) * 4;
+              const dIdx = (yy * sw + xx) * 4;
+              slice[dIdx] = rgba[sIdx] ?? 255;
+              slice[dIdx + 1] = rgba[sIdx + 1] ?? 255;
+              slice[dIdx + 2] = rgba[sIdx + 2] ?? 255;
+              slice[dIdx + 3] = rgba[sIdx + 3] ?? 255;
+            }
+          }
+          return { data: slice };
+        },
+      }),
+    } as unknown as HTMLCanvasElement;
+
+    const visualBlocks = pdfTextExtractor.detectVisualTextBlocksFromCanvas({
+      canvas: fakeCanvas,
+      pageIndex: 0,
+      renderScale: 1.5,
+    });
+    expect(visualBlocks.length).toBeGreaterThanOrEqual(1);
+    expect(visualBlocks[0]?.source).toBe('visual');
+    expect(visualBlocks[0]?.bgColor.toLowerCase()).toBe('#ffffff');
+
+    // Click right on the ink word -> snaps tightly around that word; click on blank margin -> null
+    const snapped = pdfTextExtractor.snapCanvasWordAtPoint({
+      canvas: fakeCanvas,
+      relX: 80 / W,
+      relY: 57 / H,
+      renderScale: 1.5,
+    });
+    expect(snapped).not.toBeNull();
+    expect(snapped?.bgColor.toLowerCase()).toBe('#ffffff');
+    expect(snapped?.coverWidth).toBeGreaterThan(0.03);
+    expect(snapped?.coverWidth).toBeLessThan(0.18);
+
+    // Caret index tracks where inside a line the user clicked
+    const startCaret = pdfTextExtractor.computeClickCaretIndex({
+      text: 'Security solutions 2024',
+      relClickXInBox: 0.05,
+      boxWidthPx: 220,
+      fontSizePx: 14,
+      fontFamily: 'helvetica',
+      isBold: false,
+      isItalic: false,
+    });
+    const endCaret = pdfTextExtractor.computeClickCaretIndex({
+      text: 'Security solutions 2024',
+      relClickXInBox: 0.85,
+      boxWidthPx: 220,
+      fontSizePx: 14,
+      fontFamily: 'helvetica',
+      isBold: false,
+      isItalic: false,
+    });
+    expect(startCaret).toBeLessThan(4);
+    expect(endCaret).toBeGreaterThan(16);
+
+    const blankMarginClick = pdfTextExtractor.snapCanvasWordAtPoint({
+      canvas: fakeCanvas,
+      relX: 200 / W,
+      relY: 130 / H,
+      renderScale: 1.5,
+    });
+    expect(blankMarginClick).toBeNull();
+
+    const ocrBlocks = pdfTextExtractor.buildOcrTextBlocksFromServerLines({
+      lines: [
+        {
+          text: 'APRIL - 2024',
+          x: 40 / W,
+          y: 50 / H,
+          width: 110 / W,
+          height: 16 / H,
+          baseline_y: 62 / H,
+        },
+      ],
+      pageIndex: 0,
+      basePageHeightPt: 842,
+      renderedCanvas: fakeCanvas,
+    });
+    expect(ocrBlocks[0]?.source).toBe('ocr');
+    expect(ocrBlocks[0]?.originalText).toBe('APRIL - 2024');
   });
 });

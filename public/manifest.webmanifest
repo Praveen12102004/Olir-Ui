@@ -4,13 +4,13 @@
   "description": "Free, private-by-design PDF merge, split, compress, edit, PII shield, QR scanner, and e-sign tools.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#8B5CF6",
+  "background_color": "#F6EFE6",
+  "theme_color": "#9A3412",
   "icons": [
     {
-      "src": "/pdf-olir-logo.jpg",
+      "src": "/pdf-olir-logo.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

@@ -71,7 +71,7 @@ function ClientPageThumb({
     return (
       <div
         ref={thumbRef}
-        className="flex aspect-[3/4] w-full items-center justify-center rounded bg-neutral-900 text-xs text-[var(--color-text-muted)]"
+        className="flex aspect-[3/4] w-full items-center justify-center rounded border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-muted)]"
       >
         P.{String(pageNumber)}
       </div>
@@ -121,7 +121,9 @@ export function EditorPagePanel({
           >
             <ClientPageThumb pdfDoc={pdfDoc} pageNumber={idx + 1} />
             <div className="flex w-full items-center justify-between text-[11px]">
-              <span className="font-medium text-white">P.{String(idx + 1)}</span>
+              <span className="font-medium text-[var(--color-text-primary)]">
+                P.{String(idx + 1)}
+              </span>
               {editCount > 0 ? (
                 <span className="rounded bg-[var(--color-accent-primary)] px-1 text-[10px] text-white">
                   {String(editCount)}

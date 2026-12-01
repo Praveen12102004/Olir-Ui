@@ -152,13 +152,13 @@ export function SponsorBookingPage() {
           <Badge variant="accent">Privacy-First Monetization</Badge>
           <Badge variant="success">Admin-Approved Simultaneous Ad Loop</Badge>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl">
           Sponsor Free PDF Tools or Request Partner API Access
         </h1>
         <p className="mx-auto max-w-2xl text-sm text-[var(--color-text-secondary)]">
           PDFOLIR keeps user tools 100% free without tracking cookies or leaking document data.
-          Approved sponsors rotate fairly across our simultaneous multi-company Ad Loop. Every ad and
-          API key enters an Admin Approval Queue before activation.
+          Approved sponsors rotate fairly across our simultaneous multi-company Ad Loop. Every ad
+          and API key enters an Admin Approval Queue before activation.
         </p>
       </div>
 
@@ -183,7 +183,9 @@ export function SponsorBookingPage() {
               }`}
             >
               <Badge variant={active ? 'accent' : 'neutral'}>{pkg.priceLabel}</Badge>
-              <h2 className="mt-3 text-base font-bold text-white">{pkg.title}</h2>
+              <h2 className="mt-3 text-base font-bold text-[var(--color-text-primary)]">
+                {pkg.title}
+              </h2>
               <p className="mt-1.5 text-xs text-[var(--color-text-secondary)]">{pkg.detail}</p>
             </button>
           );
@@ -195,7 +197,9 @@ export function SponsorBookingPage() {
         <Card className="space-y-4 p-6 lg:col-span-7">
           <div className="space-y-1">
             <Badge variant="warning">Requires Admin Approval Before Going Live</Badge>
-            <h2 className="text-lg font-bold text-white">Submit Sponsorship Ad Creative</h2>
+            <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+              Submit Sponsorship Ad Creative
+            </h2>
             <p className="text-xs text-[var(--color-text-secondary)]">
               Approved creatives enter our continuous rotating Ad Loop alongside other verified
               companies — no single sponsor monopolizes placement slots.
@@ -284,7 +288,7 @@ export function SponsorBookingPage() {
             <div>
               <label
                 htmlFor="sponsor-slot-scope"
-                className="mb-1.5 block text-xs font-medium text-white"
+                className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
               >
                 Ad Loop Placement Scope
               </label>
@@ -294,7 +298,7 @@ export function SponsorBookingPage() {
                 onChange={(e) => {
                   setPlacementScope(e.target.value as SponsorPlacementScope);
                 }}
-                className="min-h-[42px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white"
+                className="min-h-[42px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)]"
               >
                 <option value="starting">Starting Stage Loop</option>
                 <option value="processing">Processing Stage Loop</option>
@@ -334,7 +338,9 @@ export function SponsorBookingPage() {
         <Card className="space-y-4 p-6 lg:col-span-5">
           <div className="space-y-1">
             <Badge variant="accent">B2B PDF Processing API</Badge>
-            <h2 className="text-lg font-bold text-white">Request Metered API Key</h2>
+            <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+              Request Metered API Key
+            </h2>
             <p className="text-xs text-[var(--color-text-secondary)]">
               Automate Auto-PII Scrubbing, QA Health Auto-Fix, Office conversions, and Compress PDF
               via <code>POST /api/v1/external/pdf/execute</code>. Activated only after Admin
@@ -368,7 +374,10 @@ export function SponsorBookingPage() {
               required
             />
             <div>
-              <label htmlFor="api-plan-tier" className="mb-1.5 block text-xs font-medium text-white">
+              <label
+                htmlFor="api-plan-tier"
+                className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Plan Tier
               </label>
               <select
@@ -377,7 +386,7 @@ export function SponsorBookingPage() {
                 onChange={(e) => {
                   setApiTier(e.target.value as PartnerPlanTier);
                 }}
-                className="min-h-[42px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white"
+                className="min-h-[42px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)]"
               >
                 <option value="sandbox_free">Sandbox Test ($0 · 30 req/min)</option>
                 <option value="growth_metered">Growth API ($49/mo · 180 req/min)</option>

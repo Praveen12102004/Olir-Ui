@@ -62,7 +62,9 @@ export function LeadCaptureCard() {
     <Card className="border-[var(--color-border-strong)] p-6">
       <div className="mb-4 space-y-1.5">
         <Badge variant="accent">Sponsor · Enterprise · Product Updates</Badge>
-        <h3 className="text-lg font-bold text-white">Partner With PDFOLIR or Request Access</h3>
+        <h3 className="text-lg font-bold text-[var(--color-text-primary)]">
+          Partner With PDFOLIR or Request Access
+        </h3>
         <p className="text-xs text-[var(--color-text-secondary)]">
           Interested in privacy-safe sponsorship slots, team workspaces, API integration, or release
           updates? Send a direct inquiry without trackers.
@@ -105,7 +107,7 @@ export function LeadCaptureCard() {
         <div>
           <label
             htmlFor="lead-interest-type"
-            className="mb-1.5 block text-xs font-medium text-white"
+            className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
           >
             Inquiry Topic
           </label>
@@ -115,7 +117,7 @@ export function LeadCaptureCard() {
             onChange={(e) => {
               setInterestType(e.target.value as LeadInterestType);
             }}
-            className="min-h-[42px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+            className="min-h-[42px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
           >
             <option value="sponsor">Privacy-Safe Ad Sponsorship</option>
             <option value="business_workspace">Business / Team Workspace</option>
@@ -125,7 +127,10 @@ export function LeadCaptureCard() {
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="lead-message" className="mb-1.5 block text-xs font-medium text-white">
+          <label
+            htmlFor="lead-message"
+            className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+          >
             Notes / Goals (optional)
           </label>
           <textarea
@@ -136,7 +141,7 @@ export function LeadCaptureCard() {
               setMessage(e.target.value);
             }}
             placeholder="Share target placement, volume, or workspace goals..."
-            className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white placeholder:text-[var(--color-text-muted)]"
+            className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
           />
         </div>
 

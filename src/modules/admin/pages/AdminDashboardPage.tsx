@@ -16,14 +16,7 @@ import { Alert, Badge, Button, Card, Spinner } from '@/shared/components/ui';
 import { formatUsdCents } from '@/shared/utils/format';
 
 type AdminTab =
-  | 'overview'
-  | 'leads'
-  | 'revenue'
-  | 'features'
-  | 'controls'
-  | 'ads'
-  | 'apikeys'
-  | 'reviews';
+  'overview' | 'leads' | 'revenue' | 'features' | 'controls' | 'ads' | 'apikeys' | 'reviews';
 
 const TAB_ITEMS: Array<{ id: AdminTab; label: string }> = [
   { id: 'overview', label: 'Overview' },
@@ -61,7 +54,7 @@ export function AdminDashboardPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <Badge variant="accent">Platform Command Center</Badge>
-          <h1 className="mt-2 text-2xl font-bold text-white">
+          <h1 className="mt-2 text-2xl font-bold text-[var(--color-text-primary)]">
             PDFOLIR Leads, Revenue, Controls &amp; Ad Maintenance
           </h1>
           <p className="text-xs text-[var(--color-text-secondary)]">
@@ -91,7 +84,7 @@ export function AdminDashboardPage() {
               >
                 {tab.label}
                 {pendingCount > 0 ? (
-                  <span className="ml-1.5 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                  <span className="ml-1.5 rounded-full bg-[var(--color-warning-bg)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-warning-text)]">
                     {String(pendingCount)}
                   </span>
                 ) : null}
@@ -119,9 +112,9 @@ export function AdminDashboardPage() {
         ) : ov ? (
           <div className="space-y-6">
             {(ov.pending_ad_approvals ?? 0) > 0 || (ov.pending_api_key_approvals ?? 0) > 0 ? (
-              <Card className="flex flex-wrap items-center justify-between gap-3 border-amber-500/40 bg-amber-500/5 p-4">
+              <Card className="flex flex-wrap items-center justify-between gap-3 border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] p-4">
                 <div>
-                  <p className="text-xs font-bold text-amber-300">
+                  <p className="text-xs font-bold text-[var(--color-warning-text)]">
                     Admin Approval Queue Waiting
                   </p>
                   <p className="text-xs text-[var(--color-text-secondary)]">
@@ -160,7 +153,7 @@ export function AdminDashboardPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card className="border-[var(--color-info-border)] p-4">
                 <p className="text-xs text-[var(--color-text-muted)]">Total Revenue</p>
-                <p className="mt-1 text-2xl font-bold text-emerald-300">
+                <p className="mt-1 text-2xl font-bold text-[var(--color-success-text)]">
                   {formatUsdCents(ov.total_revenue_cents)}
                 </p>
                 <p className="mt-1 text-[11px] text-[var(--color-text-secondary)]">
@@ -170,14 +163,16 @@ export function AdminDashboardPage() {
               </Card>
               <Card className="border-[var(--color-info-border)] p-4">
                 <p className="text-xs text-[var(--color-text-muted)]">Total Leads</p>
-                <p className="mt-1 text-2xl font-bold text-white">{String(ov.total_leads)}</p>
-                <p className="mt-1 text-[11px] text-amber-300">
+                <p className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]">
+                  {String(ov.total_leads)}
+                </p>
+                <p className="mt-1 text-[11px] text-[var(--color-warning-text)]">
                   {String(ov.new_leads)} new · Pipeline: {formatUsdCents(ov.leads_pipeline_cents)}
                 </p>
               </Card>
               <Card className="p-4">
                 <p className="text-xs text-[var(--color-text-muted)]">Active Users &amp; Orgs</p>
-                <p className="mt-1 text-2xl font-bold text-white">
+                <p className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]">
                   {String(ov.total_users)} / {String(ov.total_organisations)}
                 </p>
                 <p className="mt-1 text-[11px] text-[var(--color-text-secondary)]">
@@ -186,7 +181,7 @@ export function AdminDashboardPage() {
               </Card>
               <Card className="p-4">
                 <p className="text-xs text-[var(--color-text-muted)]">Ad Telemetry &amp; Status</p>
-                <p className="mt-1 text-2xl font-bold text-white">
+                <p className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]">
                   {String(ov.total_ad_impressions)} views · {String(ov.total_ad_clicks)} clicks
                 </p>
                 <p className="mt-1 text-[11px] text-[var(--color-text-secondary)]">
@@ -205,20 +200,26 @@ export function AdminDashboardPage() {
               ].map((stat) => (
                 <Card key={stat.label} className="p-4">
                   <p className="text-xs text-[var(--color-text-muted)]">{stat.label}</p>
-                  <p className="mt-1 text-xl font-bold text-white">{String(stat.val)}</p>
+                  <p className="mt-1 text-xl font-bold text-[var(--color-text-primary)]">
+                    {String(stat.val)}
+                  </p>
                 </Card>
               ))}
             </div>
 
             <Card className="p-5">
-              <h2 className="text-sm font-semibold text-white">Top Server Tools Used</h2>
+              <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+                Top Server Tools Used
+              </h2>
               {ov.top_tools.length === 0 ? (
                 <p className="mt-2 text-xs text-[var(--color-text-muted)]">No tracked jobs yet.</p>
               ) : (
                 <div className="mt-3 space-y-2">
                   {ov.top_tools.map((item) => (
                     <div key={item.tool_key} className="flex items-center justify-between text-xs">
-                      <span className="font-mono text-white">{item.tool_key}</span>
+                      <span className="font-mono text-[var(--color-text-primary)]">
+                        {item.tool_key}
+                      </span>
                       <Badge variant="neutral">{String(item.job_count)} jobs</Badge>
                     </div>
                   ))}
@@ -238,7 +239,9 @@ export function AdminDashboardPage() {
 
       {activeTab === 'reviews' ? (
         <Card className="space-y-4 p-5">
-          <h2 className="text-base font-bold text-white">Community Reviews Moderation</h2>
+          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+            Community Reviews Moderation
+          </h2>
           {reviewsQ.data?.items.map((rev) => (
             <div
               key={rev.id}
@@ -246,7 +249,9 @@ export function AdminDashboardPage() {
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-white">{rev.author_name}</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+                    {rev.author_name}
+                  </span>
                   <Badge variant={rev.moderation_status === 'published' ? 'success' : 'warning'}>
                     {rev.moderation_status}
                   </Badge>

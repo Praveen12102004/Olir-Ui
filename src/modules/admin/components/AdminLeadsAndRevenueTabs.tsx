@@ -52,7 +52,9 @@ export function AdminLeadsTab({ onNotify }: { onNotify: (msg: string) => void })
         placement: 'starting',
         priority: 10,
         headline: `${sponsorName} — PDFOLIR Partner`,
-        body_text: lead.message?.slice(0, 280) || 'Privacy-isolated sponsor placement awaiting Admin review.',
+        body_text:
+          lead.message?.slice(0, 280) ||
+          'Privacy-isolated sponsor placement awaiting Admin review.',
         cta_label: 'Visit Sponsor',
         target_url: 'https://pdfolir.example.com/partner',
         badge_text: 'SPONSORED',
@@ -109,15 +111,19 @@ export function AdminLeadsTab({ onNotify }: { onNotify: (msg: string) => void })
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Total Leads</p>
-          <p className="mt-1 text-2xl font-bold text-white">{String(data?.total ?? 0)}</p>
+          <p className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]">
+            {String(data?.total ?? 0)}
+          </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">New / Uncontacted</p>
-          <p className="mt-1 text-2xl font-bold text-amber-300">{String(data?.new_count ?? 0)}</p>
+          <p className="mt-1 text-2xl font-bold text-[var(--color-warning-text)]">
+            {String(data?.new_count ?? 0)}
+          </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Qualified Deals</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-300">
+          <p className="mt-1 text-2xl font-bold text-[var(--color-success-text)]">
             {String(data?.qualified_count ?? 0)}
           </p>
         </Card>
@@ -131,7 +137,9 @@ export function AdminLeadsTab({ onNotify }: { onNotify: (msg: string) => void })
 
       <Card className="space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-white">Sponsor, Workspace &amp; API Leads</h2>
+          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+            Sponsor, Workspace &amp; API Leads
+          </h2>
           <div className="flex flex-wrap gap-1.5">
             {(['all', 'new', 'contacted', 'qualified', 'archived'] as const).map((s) => (
               <Button
@@ -163,7 +171,9 @@ export function AdminLeadsTab({ onNotify }: { onNotify: (msg: string) => void })
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-white">{lead.name}</span>
+                      <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+                        {lead.name}
+                      </span>
                       <Badge
                         variant={
                           lead.status === 'qualified'
@@ -197,7 +207,7 @@ export function AdminLeadsTab({ onNotify }: { onNotify: (msg: string) => void })
                         onChange={(e) => {
                           setDealInputs((prev) => ({ ...prev, [lead.id]: e.target.value }));
                         }}
-                        className="w-24 rounded border border-[var(--color-border-strong)] bg-black px-2 py-1 text-xs text-white"
+                        className="w-24 rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-2 py-1 text-xs text-[var(--color-text-primary)]"
                       />
                     </label>
                     <Button
@@ -396,13 +406,13 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Total Revenue</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-300">
+          <p className="mt-1 text-2xl font-bold text-[var(--color-success-text)]">
             {formatUsdCents(rev?.total_revenue_cents ?? 0)}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Direct Received</p>
-          <p className="mt-1 text-2xl font-bold text-white">
+          <p className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]">
             {formatUsdCents(rev?.direct_received_cents ?? 0)}
           </p>
         </Card>
@@ -414,13 +424,13 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
         </Card>
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Pending Invoices</p>
-          <p className="mt-1 text-2xl font-bold text-amber-300">
+          <p className="mt-1 text-2xl font-bold text-[var(--color-warning-text)]">
             {formatUsdCents(rev?.direct_pending_cents ?? 0)}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Monthly Recurring</p>
-          <p className="mt-1 text-2xl font-bold text-white">
+          <p className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]">
             {formatUsdCents(rev?.monthly_recurring_cents ?? 0)}
           </p>
         </Card>
@@ -428,13 +438,15 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
 
       <Card className="space-y-2 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-white">Revenue Mix (Direct Contracts vs Ad Loop)</span>
+          <span className="font-semibold text-[var(--color-text-primary)]">
+            Revenue Mix (Direct Contracts vs Ad Loop)
+          </span>
           <span className="text-[var(--color-text-secondary)]">
             Direct: {String(directSharePct)}% · Ad Loop: {String(adSharePct)}%
           </span>
         </div>
-        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/10">
-          <div className="h-full bg-emerald-400" style={{ width: `${String(directSharePct)}%` }} />
+        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--color-border-default)]">
+          <div className="h-full bg-emerald-600" style={{ width: `${String(directSharePct)}%` }} />
           <div
             className="h-full bg-[var(--color-accent-primary)]"
             style={{ width: `${String(adSharePct)}%` }}
@@ -444,7 +456,9 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="space-y-3 p-5 lg:col-span-5">
-          <h2 className="text-base font-bold text-white">Record Sponsor or Enterprise Revenue</h2>
+          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+            Record Sponsor or Enterprise Revenue
+          </h2>
           <form onSubmit={handleCreate} className="space-y-3">
             <Input
               label="Entry Title"
@@ -459,7 +473,7 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
               <div>
                 <label
                   htmlFor="rev-source-type"
-                  className="mb-1 block text-xs font-medium text-white"
+                  className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
                 >
                   Source Type
                 </label>
@@ -469,7 +483,7 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
                   onChange={(e) => {
                     setSourceType(e.target.value as RevenueSourceType);
                   }}
-                  className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-2.5 py-2 text-xs text-white"
+                  className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2.5 py-2 text-xs text-[var(--color-text-primary)]"
                 >
                   <option value="sponsor_deal">Sponsor Deal</option>
                   <option value="ad_settlement">Ad Settlement</option>
@@ -493,7 +507,10 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="rev-cycle" className="mb-1 block text-xs font-medium text-white">
+                <label
+                  htmlFor="rev-cycle"
+                  className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+                >
                   Billing Cycle
                 </label>
                 <select
@@ -502,7 +519,7 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
                   onChange={(e) => {
                     setBillingCycle(e.target.value as RevenueBillingCycle);
                   }}
-                  className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-2.5 py-2 text-xs text-white"
+                  className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2.5 py-2 text-xs text-[var(--color-text-primary)]"
                 >
                   <option value="one_time">One-Time</option>
                   <option value="monthly">Monthly</option>
@@ -510,7 +527,10 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
                 </select>
               </div>
               <div>
-                <label htmlFor="rev-status" className="mb-1 block text-xs font-medium text-white">
+                <label
+                  htmlFor="rev-status"
+                  className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+                >
                   Status
                 </label>
                 <select
@@ -519,7 +539,7 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
                   onChange={(e) => {
                     setStatus(e.target.value as RevenueStatus);
                   }}
-                  className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-2.5 py-2 text-xs text-white"
+                  className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2.5 py-2 text-xs text-[var(--color-text-primary)]"
                 >
                   <option value="received">Received</option>
                   <option value="pending">Pending</option>
@@ -570,7 +590,9 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
 
         <Card className="space-y-4 p-5 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-white">Revenue Ledger Entries</h2>
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+              Revenue Ledger Entries
+            </h2>
             {rev && rev.items.length > 0 ? (
               <Button size="sm" variant="secondary" onClick={handleExportCsv}>
                 Export CSV
@@ -590,7 +612,9 @@ export function AdminRevenueTab({ onNotify }: { onNotify: (msg: string) => void 
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-white">{item.title}</span>
+                      <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+                        {item.title}
+                      </span>
                       <Badge
                         variant={
                           item.status === 'received'

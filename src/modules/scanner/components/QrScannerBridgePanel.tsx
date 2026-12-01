@@ -193,7 +193,7 @@ export function QrScannerBridgePanel() {
               {effectiveWsConnected ? 'Real-Time Socket Linked' : 'Ephemeral 10-Min Room'}
             </Badge>
           </div>
-          <h2 className="mt-2 text-lg font-bold text-white">
+          <h2 className="mt-2 text-lg font-bold text-[var(--color-text-primary)]">
             Scan With Your Phone Camera → Instant Desktop PDF
           </h2>
           <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
@@ -254,7 +254,7 @@ export function QrScannerBridgePanel() {
                 readOnly
                 aria-label="Mobile scanner pairing URL"
                 value={room.qr_payload}
-                className="flex-1 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-1.5 font-mono text-xs text-white"
+                className="flex-1 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-1.5 font-mono text-xs text-[var(--color-text-primary)]"
               />
               <Button
                 size="sm"
@@ -271,7 +271,7 @@ export function QrScannerBridgePanel() {
                 href={room.mobile_path}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--color-accent-primary-text)] hover:bg-white/5"
+                className="rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--color-accent-primary-text)] hover:bg-[var(--color-bg-subtle)]"
               >
                 Open Mobile View ↗
               </a>
@@ -288,7 +288,7 @@ export function QrScannerBridgePanel() {
                   {frames.map((frame, idx) => (
                     <div
                       key={frame.frame_id}
-                      className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/70"
+                      className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)]"
                     >
                       <img
                         src={frame.previewUrl}

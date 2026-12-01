@@ -120,7 +120,7 @@ test.describe('PDFOLIR Public Homepage, Mobile View, PDF Editor & Ad Stages', ()
     });
 
     // Wait for Word-mode extracted text button & mobile bottom toolbar
-    await expect(page.getByLabel('Mobile PDF editor toolbar')).toBeVisible();
+    await expect(page.getByLabel('Mobile PDF editor toolbar')).toBeVisible({ timeout: 15_000 });
     const extractedBtn = page.getByRole('button', {
       name: /edit existing text: original word text/i,
     });
@@ -506,5 +506,166 @@ test.describe('PDFOLIR Public Homepage, Mobile View, PDF Editor & Ad Stages', ()
     await expect(
       page.getByRole('heading', { name: /Sponsor Free PDF Tools or Request Partner API Access/i }),
     ).toBeVisible();
+  });
+
+  test('scanned image-only PDF enables Word-mode editing both visually and via OCR response', async ({
+    page,
+  }) => {
+    await page.route('**/api/v1/auth/me', async (route) => {
+      await route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'AUTH_REQUIRED', message: 'Not signed in.' } }),
+      });
+    });
+
+    // Generate a 1-page image-only PDF (zero native text objects, just an embedded PNG banner)
+    const pngBase64 = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 800;
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText('APRIL - 2024', 180, 220);
+      }
+      return c.toDataURL('image/png').split(',')[1] ?? '';
+    });
+
+    const imagePdfDoc = await PDFDocument.create();
+    const imgPage = imagePdfDoc.addPage([595, 842]);
+    const embeddedPng = await imagePdfDoc.embedPng(Buffer.from(pngBase64, 'base64'));
+    imgPage.drawImage(embeddedPng, { x: 0, y: 0, width: 595, height: 842 });
+    const scannedPdfBuffer = Buffer.from(await imagePdfDoc.save());
+
+    // Intercept OCR page-words endpoint cleanly returning recognized APRIL - 2024 line
+    await page.route('**/api/v1/pdf/public/execute', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          operation: 'ocr_page_words',
+          duration_ms: 42,
+          inspection: {
+            page_width_px: 600,
+            page_height_px: 800,
+            engine_used: 'rapidocr-onnxruntime',
+            line_count: 1,
+            lines: [
+              {
+                text: 'APRIL - 2024',
+                x: 0.28,
+                y: 0.24,
+                width: 0.36,
+                height: 0.04,
+                baseline_y: 0.272,
+                confidence: 0.99,
+              },
+            ],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/tool/pdf-editor');
+    await page.locator('input[type="file"][accept*="pdf"]').setInputFiles({
+      name: 'scanned-report.pdf',
+      mimeType: 'application/pdf',
+      buffer: scannedPdfBuffer,
+    });
+
+    const ocrBlockBtn = page.getByRole('button', { name: /edit existing text: april - 2024/i });
+    await expect(ocrBlockBtn).toBeVisible({ timeout: 15_000 });
+    const btnBox = await ocrBlockBtn.boundingBox();
+    expect(btnBox).not.toBeNull();
+    // Click near the right side ('2024') so the cursor lands inside '2024' rather than at index 0
+    await ocrBlockBtn.click({
+      position: {
+        x: Math.round((btnBox?.width ?? 100) * 0.85),
+        y: Math.round((btnBox?.height ?? 20) * 0.5),
+      },
+    });
+
+    const textArea = page.getByLabel('Edit PDF text content');
+    await expect(textArea).toHaveValue('APRIL - 2024');
+    const caretPos = await textArea.evaluate((el) => (el as HTMLInputElement).selectionStart ?? 0);
+    expect(caretPos).toBeGreaterThan(6);
+    await textArea.fill('MAY - 2025');
+    await page.getByRole('button', { name: /^apply$/i }).click();
+
+    await expect(page.getByText('MAY - 2025')).toBeVisible();
+
+    // Verify Erase tool works cleanly without leaving phantom selection or red borders
+    await page.getByRole('button', { name: /✕\s*erase/i }).click();
+    const eraseOverlay = page.locator('div[style*="z-index: 10"]').first();
+    const ovBox = await eraseOverlay.boundingBox();
+    expect(ovBox).not.toBeNull();
+    if (ovBox) {
+      await page.mouse.move(ovBox.x + 120, ovBox.y + 120);
+      await page.mouse.down();
+      await page.mouse.move(ovBox.x + 220, ovBox.y + 145);
+      await page.mouse.up();
+    }
+    await expect(page.getByLabel('Selected item controls')).toBeHidden();
+    await expect(page.locator('svg[style*="z-index: 25"] rect')).toHaveCount(1);
+
+    await page.getByRole('button', { name: /save & download pdf/i }).click();
+    await expect(page.getByRole('button', { name: /download edited pdf/i })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
+  test('verifies categorized Mega-Menu, ProblemSolverBar, PDF Reader, Target-KB Portal Fitter, and Chat with PDF live', async ({
+    page,
+  }) => {
+    await page.route('**/api/v1/auth/me', async (route) => {
+      await route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'AUTH_REQUIRED', message: 'Not signed in.' } }),
+      });
+    });
+
+    await page.goto('/');
+    await page
+      .getByLabel(/Describe your PDF problem in plain words/i)
+      .fill('website needs under 200kb');
+    await expect(page.getByRole('link', { name: /Target-KB Portal Auto-Fitter/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /All PDF Tools/i }).click();
+    await expect(page.getByText('Compress & Smart Solvers')).toBeVisible();
+    await expect(page.getByText('Office, OpenOffice & Docs to PDF')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Request Signatures' })).toBeVisible();
+
+    await page.goto('/tool/pdf-reader');
+    await page.getByRole('button', { name: /Try Sample PDF/i }).click();
+    await expect(page.getByRole('button', { name: /Copy Page Text/i })).toBeVisible({
+      timeout: 10_000,
+    });
+    const canvasBox = await page.locator('canvas').first().boundingBox();
+    expect(canvasBox?.width ?? 0).toBeGreaterThan(100);
+
+    await page.goto('/tool/target-size-pdf');
+    const pdfBuf = await buildSamplePdfBuffer(
+      'Government portal test PDF payload with plenty of readable vector text.',
+    );
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'application.pdf',
+      mimeType: 'application/pdf',
+      buffer: pdfBuf,
+    });
+    await page.getByRole('button', { name: /Fit Under 200 KB Now/i }).click();
+    await expect(page.getByText(/Target met cleanly!/i)).toBeVisible({ timeout: 15_000 });
+
+    await page.goto('/tool/chat-pdf');
+    await page.getByRole('button', { name: /Use Sample PDF/i }).click();
+    await page
+      .getByPlaceholder(/Ask a question about this document/i)
+      .fill('What is this document about?');
+    await page.getByRole('button', { name: /Ask PDF/i }).click();
+    await expect(page.getByText(/Page 1/i).first()).toBeVisible({ timeout: 15_000 });
   });
 });

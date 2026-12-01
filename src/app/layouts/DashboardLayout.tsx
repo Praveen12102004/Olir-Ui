@@ -33,7 +33,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className="min-h-screen bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)]">
       <header className="sticky top-0 z-30 border-b border-[var(--color-border-default)] bg-[var(--color-bg-surface)]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1560px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
           <div className="flex items-center gap-4">
             <NavLink to={ROUTES.HOME} className="focus-visible:outline-none">
               <BrandLogo size="sm" />
@@ -51,7 +51,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                     `rounded-[var(--radius-md)] px-2.5 py-1.5 text-sm font-medium transition-colors ${
                       isActive
                         ? 'border border-[var(--color-info-border)] bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary-text)]'
-                        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-white'
+                        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]'
                     }`
                   }
                 >
@@ -91,7 +91,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               onClick={() => {
                 setMobileMenuOpen((v) => !v);
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-xl text-white lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] text-xl text-[var(--color-text-primary)] lg:hidden"
             >
               {mobileMenuOpen ? '✕' : '☰'}
             </button>
@@ -113,7 +113,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               onClick={() => {
                 setMobileMenuOpen(false);
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] text-lg text-white"
+              className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] text-lg text-[var(--color-text-primary)]"
             >
               ✕
             </button>
@@ -127,7 +127,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 onClick={() => {
                   setMobileMenuOpen(false);
                 }}
-                className="flex min-h-[46px] items-center rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-4 text-sm font-medium text-white"
+                className="flex min-h-[46px] items-center rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-4 text-sm font-medium text-[var(--color-text-primary)]"
               >
                 {item.label}
               </Link>
@@ -151,7 +151,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
       ) : null}
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1560px] px-4 py-8 sm:px-6 lg:px-10">{children}</main>
     </div>
   );
 }

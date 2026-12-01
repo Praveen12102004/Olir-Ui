@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { renderPdfPageToCanvas } from '@/modules/studio/engines/pdfJsRenderer';
+import { recognizePageWordsOcr } from '@/shared/services/publicApiService';
 import { Button, Spinner } from '@/shared/components/ui';
-import { extractEditableTextBlocks } from '../engines/pdfTextExtractor';
+import {
+  buildOcrTextBlocksFromServerLines,
+  computeClickCaretIndex,
+  detectVisualTextBlocksFromCanvas,
+  extractEditableTextBlocks,
+  sampleRegionBackgroundColor,
+  sampleRegionInkColor,
+  snapCanvasWordAtPoint,
+} from '../engines/pdfTextExtractor';
 import type {
   Annotation,
   DrawPath,
@@ -40,6 +49,21 @@ export interface EditorCanvasProps {
   onSelectAnnotation: (id: string | null) => void;
   onUpdateAnnotation: (id: string, updates: Partial<Annotation>, recordHistory?: boolean) => void;
   onDeleteAnnotation: (id: string) => void;
+  onOcrStatusChange?: (
+    pageIndex: number,
+    status: 'idle' | 'scanning' | 'done' | 'unavailable',
+  ) => void;
+  ocrRetryTick?: number;
+}
+
+interface PendingTextPrompt {
+  relX: number;
+  relY: number;
+  coverWidth?: number;
+  coverHeight?: number;
+  bgColor?: string;
+  suggestedFontSize?: number;
+  suggestedColor?: string;
 }
 
 function genId(prefix = 'ann'): string {
@@ -57,9 +81,11 @@ function getRelativePoint(
   const rect = container.getBoundingClientRect();
   const w = Math.max(1, rect.width);
   const h = Math.max(1, rect.height);
+  const cx = Number.isFinite(e.clientX) ? e.clientX : rect.left;
+  const cy = Number.isFinite(e.clientY) ? e.clientY : rect.top;
   return {
-    x: clamp01((e.clientX - rect.left) / w),
-    y: clamp01((e.clientY - rect.top) / h),
+    x: clamp01((cx - rect.left) / w),
+    y: clamp01((cy - rect.top) / h),
   };
 }
 
@@ -89,7 +115,7 @@ function stampColor(stampType: StampType): string {
     case 'draft':
       return '#3B82F6';
     case 'final':
-      return '#8B5CF6';
+      return '#9A3412';
   }
 }
 
@@ -167,18 +193,50 @@ export function EditorCanvas({
   onSelectAnnotation,
   onUpdateAnnotation,
   onDeleteAnnotation,
+  onOcrStatusChange,
+  ocrRetryTick = 0,
 }: EditorCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
-  const newTextInputRef = useRef<HTMLTextAreaElement | null>(null);
-  const inlineTextEditRef = useRef<HTMLTextAreaElement | null>(null);
+  const newTextInputRef = useRef<HTMLInputElement | null>(null);
+  const inlineInputRef = useRef<HTMLInputElement | null>(null);
+  const inlineTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const pendingCaretIndexRef = useRef<number | null>(null);
+  const pendingVisualAnchorRef = useRef<{
+    pageIndex: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    relClickX: number;
+  } | null>(null);
+  const selectedTextBlockIdRef = useRef(selectedTextBlockId);
+  const editingBlockDraftRef = useRef('');
+  const zoomRef = useRef(zoom);
   const onPageSizeDetectedRef = useRef(onPageSizeDetected);
   const onTextBlocksExtractedRef = useRef(onTextBlocksExtracted);
+  const onOcrStatusChangeRef = useRef(onOcrStatusChange);
+  const onSelectTextBlockRef = useRef(onSelectTextBlock);
+  const ocrAttemptedPagesRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     onPageSizeDetectedRef.current = onPageSizeDetected;
     onTextBlocksExtractedRef.current = onTextBlocksExtracted;
-  }, [onPageSizeDetected, onTextBlocksExtracted]);
+    onOcrStatusChangeRef.current = onOcrStatusChange;
+    onSelectTextBlockRef.current = onSelectTextBlock;
+  }, [onPageSizeDetected, onTextBlocksExtracted, onOcrStatusChange, onSelectTextBlock]);
+
+  useEffect(() => {
+    selectedTextBlockIdRef.current = selectedTextBlockId;
+  }, [selectedTextBlockId]);
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  useEffect(() => {
+    ocrAttemptedPagesRef.current.clear();
+  }, [pdfDoc]);
 
   const [displaySize, setDisplaySize] = useState({ width: 595, height: 842 });
   const [isRendering, setIsRendering] = useState(false);
@@ -188,13 +246,25 @@ export function EditorCanvas({
   const [drawingPoints, setDrawingPoints] = useState<Array<{ x: number; y: number }>>([]);
   const [shapeStart, setShapeStart] = useState<{ x: number; y: number } | null>(null);
   const [shapeCurrent, setShapeCurrent] = useState<{ x: number; y: number } | null>(null);
-  const [newTextPrompt, setNewTextPrompt] = useState<{ relX: number; relY: number } | null>(null);
+  const [regionDrag, setRegionDrag] = useState<{
+    start: { x: number; y: number };
+    current: { x: number; y: number };
+    mode: 'replace-text' | 'whiteout';
+  } | null>(null);
+  const regionDragRef = useRef<{
+    start: { x: number; y: number };
+    mode: 'replace-text' | 'whiteout';
+  } | null>(null);
+  const [newTextPrompt, setNewTextPrompt] = useState<PendingTextPrompt | null>(null);
   const [newTextValue, setNewTextValue] = useState('');
 
   // Editing an existing annotation (text box resize/re-edit or drag-move)
   const [editingNewTextId, setEditingNewTextId] = useState<string | null>(null);
   const [editingNewTextDraft, setEditingNewTextDraft] = useState('');
   const [editingBlockDraft, setEditingBlockDraft] = useState('');
+  useEffect(() => {
+    editingBlockDraftRef.current = editingBlockDraft;
+  }, [editingBlockDraft]);
   const [dragState, setDragState] = useState<{
     id: string;
     startRelX: number;
@@ -246,15 +316,102 @@ export function EditorCanvas({
         await task.done;
 
         if (isCancelled()) return;
-        const blocks = await extractEditableTextBlocks({
+        const nativeBlocks = await extractEditableTextBlocks({
           pdfDoc,
           pageIndex: currentPageIndex,
           renderScale,
           renderedCanvas: canvas,
         });
-        if (!isCancelled()) {
-          onTextBlocksExtractedRef.current(currentPageIndex, blocks);
+        if (isCancelled()) return;
+
+        if (nativeBlocks.length > 0) {
+          onTextBlocksExtractedRef.current(currentPageIndex, nativeBlocks);
+          onOcrStatusChangeRef.current?.(currentPageIndex, 'idle');
           setIsRendering(false);
+          return;
+        }
+
+        // Scanned / image / outlined PDF page: detect visual ink line regions immediately (0ms),
+        // then run single-page stateless OCR in the background to populate editable words.
+        const visualBlocks = detectVisualTextBlocksFromCanvas({
+          canvas,
+          pageIndex: currentPageIndex,
+          renderScale,
+        });
+        onTextBlocksExtractedRef.current(currentPageIndex, visualBlocks);
+        setIsRendering(false);
+
+        if (
+          ocrAttemptedPagesRef.current.has(currentPageIndex) ||
+          typeof canvas.toBlob !== 'function'
+        ) {
+          return;
+        }
+        ocrAttemptedPagesRef.current.add(currentPageIndex);
+        onOcrStatusChangeRef.current?.(currentPageIndex, 'scanning');
+
+        const pngBlob = await new Promise<Blob | null>((resolve) => {
+          canvas.toBlob((b) => {
+            resolve(b);
+          }, 'image/png');
+        });
+        if (!pngBlob || isCancelled()) {
+          if (!isCancelled()) {
+            onOcrStatusChangeRef.current?.(currentPageIndex, 'idle');
+          }
+          return;
+        }
+
+        try {
+          const ocrResult = await recognizePageWordsOcr(pngBlob, abortController.signal);
+          if (isCancelled()) return;
+          if (ocrResult.lines.length > 0) {
+            const ocrBlocks = buildOcrTextBlocksFromServerLines({
+              lines: ocrResult.lines,
+              pageIndex: currentPageIndex,
+              basePageHeightPt: baseVp.height,
+              renderedCanvas: canvas,
+            });
+            onTextBlocksExtractedRef.current(currentPageIndex, ocrBlocks);
+
+            // If user clicked a visual placeholder before fast OCR finished, seamlessly populate
+            // its text and position the cursor right at the clicked word offset.
+            const anchor = pendingVisualAnchorRef.current;
+            if (
+              anchor &&
+              anchor.pageIndex === currentPageIndex &&
+              selectedTextBlockIdRef.current?.startsWith('txtblk-vis-') &&
+              editingBlockDraftRef.current === ''
+            ) {
+              const anchorMidY = anchor.y + anchor.height / 2;
+              const match = ocrBlocks.find(
+                (ob) =>
+                  anchorMidY >= ob.y - 0.012 &&
+                  anchorMidY <= ob.y + ob.height + 0.012 &&
+                  ob.x <= anchor.x + anchor.width + 0.02 &&
+                  ob.x + ob.width >= anchor.x - 0.02,
+              );
+              if (match) {
+                pendingCaretIndexRef.current = computeClickCaretIndex({
+                  text: match.editedText,
+                  relClickXInBox: anchor.relClickX,
+                  boxWidthPx: Math.max(40, match.width * scaledW),
+                  fontSizePx: Math.max(8, Math.round(match.fontSize * zoomRef.current)),
+                  fontFamily: match.fontFamily,
+                  isBold: match.isBold,
+                  isItalic: match.isItalic,
+                });
+                pendingVisualAnchorRef.current = null;
+                setEditingBlockDraft(match.editedText);
+                onSelectTextBlockRef.current(match.id);
+              }
+            }
+          }
+          onOcrStatusChangeRef.current?.(currentPageIndex, 'done');
+        } catch {
+          if (!isCancelled()) {
+            onOcrStatusChangeRef.current?.(currentPageIndex, 'unavailable');
+          }
         }
       })
       .catch(() => {
@@ -269,6 +426,62 @@ export function EditorCanvas({
     };
   }, [pdfDoc, currentPageIndex, zoom]);
 
+  // Support explicit manual retry when the user clicks "Auto-Read Words (OCR)" in banner
+  const lastRetryTickRef = useRef(0);
+  const currentPageIndexRef = useRef(currentPageIndex);
+  const basePageHeightRef = useRef(842);
+
+  useEffect(() => {
+    currentPageIndexRef.current = currentPageIndex;
+  }, [currentPageIndex]);
+
+  useEffect(() => {
+    basePageHeightRef.current = displaySize.height / Math.max(0.25, zoom);
+  }, [displaySize.height, zoom]);
+
+  useEffect(() => {
+    if (ocrRetryTick <= 0 || ocrRetryTick === lastRetryTickRef.current) return;
+    lastRetryTickRef.current = ocrRetryTick;
+    const canvas = canvasRef.current;
+    if (!canvas || typeof canvas.toBlob !== 'function') return;
+
+    const targetPageIdx = currentPageIndexRef.current;
+    const controller = new AbortController();
+    const isRetryAborted = (): boolean => controller.signal.aborted;
+    ocrAttemptedPagesRef.current.add(targetPageIdx);
+    onOcrStatusChangeRef.current?.(targetPageIdx, 'scanning');
+
+    void new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((b) => {
+        resolve(b);
+      }, 'image/png');
+    }).then(async (pngBlob) => {
+      if (!pngBlob || isRetryAborted()) return;
+      try {
+        const ocrResult = await recognizePageWordsOcr(pngBlob, controller.signal);
+        if (isRetryAborted()) return;
+        if (ocrResult.lines.length > 0) {
+          const ocrBlocks = buildOcrTextBlocksFromServerLines({
+            lines: ocrResult.lines,
+            pageIndex: targetPageIdx,
+            basePageHeightPt: basePageHeightRef.current,
+            renderedCanvas: canvas,
+          });
+          onTextBlocksExtractedRef.current(targetPageIdx, ocrBlocks);
+        }
+        onOcrStatusChangeRef.current?.(targetPageIdx, 'done');
+      } catch {
+        if (!isRetryAborted()) {
+          onOcrStatusChangeRef.current?.(targetPageIdx, 'unavailable');
+        }
+      }
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [ocrRetryTick]);
+
   useEffect(() => {
     if (newTextPrompt && newTextInputRef.current) {
       newTextInputRef.current.focus();
@@ -276,8 +489,15 @@ export function EditorCanvas({
   }, [newTextPrompt]);
 
   useEffect(() => {
-    if (selectedTextBlockId && inlineTextEditRef.current) {
-      inlineTextEditRef.current.focus();
+    if (!selectedTextBlockId) return;
+    const target = inlineInputRef.current ?? inlineTextareaRef.current;
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    const caretIdx = pendingCaretIndexRef.current;
+    if (caretIdx !== null) {
+      const clamped = Math.max(0, Math.min(target.value.length, caretIdx));
+      target.setSelectionRange(clamped, clamped);
+      pendingCaretIndexRef.current = null;
     }
   }, [selectedTextBlockId]);
 
@@ -287,17 +507,26 @@ export function EditorCanvas({
       setNewTextValue('');
       return;
     }
+    const resolvedColor =
+      activeColor !== '#111827' ? activeColor : (newTextPrompt.suggestedColor ?? activeColor);
     const ann: TextAnnotation = {
       id: genId('txt'),
       type: 'text',
       x: newTextPrompt.relX,
       y: newTextPrompt.relY,
       text: newTextValue.trimEnd(),
-      fontSize: activeFontSize,
+      fontSize: newTextPrompt.suggestedFontSize ?? activeFontSize,
       fontFamily: activeFontFamily,
-      color: activeColor,
+      color: resolvedColor,
       fontWeight: activeBold ? 'bold' : 'normal',
       fontStyle: activeItalic ? 'italic' : 'normal',
+      ...(newTextPrompt.bgColor && newTextPrompt.coverWidth && newTextPrompt.coverHeight
+        ? {
+            bgColor: newTextPrompt.bgColor,
+            coverWidth: newTextPrompt.coverWidth,
+            coverHeight: newTextPrompt.coverHeight,
+          }
+        : {}),
       pageIndex: currentPageIndex,
     };
     onAddAnnotation(ann);
@@ -314,6 +543,30 @@ export function EditorCanvas({
     currentPageIndex,
     onAddAnnotation,
   ]);
+
+  const commitWhiteoutOnly = useCallback(() => {
+    if (!newTextPrompt?.bgColor || !newTextPrompt.coverWidth || !newTextPrompt.coverHeight) {
+      setNewTextPrompt(null);
+      setNewTextValue('');
+      return;
+    }
+    const mask: ShapeAnnotation = {
+      id: genId('mask'),
+      type: 'rectangle',
+      x: newTextPrompt.relX,
+      y: newTextPrompt.relY,
+      width: newTextPrompt.coverWidth,
+      height: newTextPrompt.coverHeight,
+      color: newTextPrompt.bgColor,
+      fillColor: newTextPrompt.bgColor,
+      opacity: 1,
+      strokeWidth: 0,
+      pageIndex: currentPageIndex,
+    };
+    onAddAnnotation(mask);
+    setNewTextPrompt(null);
+    setNewTextValue('');
+  }, [newTextPrompt, currentPageIndex, onAddAnnotation]);
 
   const handlePointerDown = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
@@ -348,9 +601,14 @@ export function EditorCanvas({
       const pt = getRelativePoint(e, overlay);
 
       if (activeTool === 'text' || activeTool === 'edit-text') {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Synthetic events ignore capture
+        }
         onSelectTextBlock(null);
-        setNewTextPrompt({ relX: pt.x, relY: pt.y });
-        setNewTextValue('');
+        regionDragRef.current = { start: pt, mode: 'replace-text' };
+        setRegionDrag({ start: pt, current: pt, mode: 'replace-text' });
         return;
       }
 
@@ -368,10 +626,14 @@ export function EditorCanvas({
       }
 
       if (activeTool === 'eraser') {
-        const hit = findAnnotationAt(pt, pageAnnotations);
-        if (hit) {
-          onDeleteAnnotation(hit.id);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Synthetic events ignore capture
         }
+        onSelectTextBlock(null);
+        regionDragRef.current = { start: pt, mode: 'whiteout' };
+        setRegionDrag({ start: pt, current: pt, mode: 'whiteout' });
         return;
       }
 
@@ -401,7 +663,6 @@ export function EditorCanvas({
       currentPageIndex,
       pageAnnotations,
       onAddAnnotation,
-      onDeleteAnnotation,
       onSelectAnnotation,
       onSelectTextBlock,
     ],
@@ -420,6 +681,12 @@ export function EditorCanvas({
           x: clamp01(dragState.origX + dx),
           y: clamp01(dragState.origY + dy),
         });
+        return;
+      }
+
+      if (regionDragRef.current) {
+        const { start, mode } = regionDragRef.current;
+        setRegionDrag({ start, current: pt, mode });
         return;
       }
 
@@ -445,8 +712,152 @@ export function EditorCanvas({
       }
 
       const overlay = overlayRef.current;
-      if (!isDrawing || !overlay) return;
+      if (!overlay) return;
       const pt = getRelativePoint(e, overlay);
+
+      if (regionDragRef.current) {
+        const { start, mode } = regionDragRef.current;
+        regionDragRef.current = null;
+        setRegionDrag(null);
+        const dx = Math.abs(pt.x - start.x);
+        const dy = Math.abs(pt.y - start.y);
+        const draggedBox = dx >= 0.014 || dy >= 0.01;
+
+        if (mode === 'whiteout') {
+          if (!draggedBox) {
+            const visibleAnns = pageAnnotations.filter((a) => !a.id.startsWith('mask-'));
+            const hit = findAnnotationAt(pt, visibleAnns);
+            if (hit) {
+              onDeleteAnnotation(hit.id);
+              return;
+            }
+            const snappedErase = snapCanvasWordAtPoint({
+              canvas: canvasRef.current,
+              relX: pt.x,
+              relY: pt.y,
+              renderScale: Math.max(1, zoom) * 1.5,
+            });
+            if (snappedErase) {
+              onAddAnnotation({
+                id: genId('mask'),
+                type: 'rectangle',
+                x: snappedErase.relX,
+                y: snappedErase.relY,
+                width: snappedErase.coverWidth,
+                height: snappedErase.coverHeight,
+                color: snappedErase.bgColor,
+                fillColor: snappedErase.bgColor,
+                opacity: 1,
+                strokeWidth: 0,
+                pageIndex: currentPageIndex,
+              });
+              return;
+            }
+            const hitBlk = textBlocks.find(
+              (b) =>
+                !b.isDeleted &&
+                pt.x >= b.x &&
+                pt.x <= b.x + b.width &&
+                pt.y >= b.y &&
+                pt.y <= b.y + b.height,
+            );
+            if (hitBlk) {
+              onUpdateTextBlock(currentPageIndex, hitBlk.id, {
+                editedText: '',
+                isDeleted: true,
+              });
+              return;
+            }
+            const rw = 0.055;
+            const rh = 0.024;
+            const rx = clamp01(pt.x - rw / 2);
+            const ry = clamp01(pt.y - rh / 2);
+            const bg = sampleRegionBackgroundColor(canvasRef.current, rx, ry, rw, rh);
+            onAddAnnotation({
+              id: genId('mask'),
+              type: 'rectangle',
+              x: rx,
+              y: ry,
+              width: rw,
+              height: rh,
+              color: bg,
+              fillColor: bg,
+              opacity: 1,
+              strokeWidth: 0,
+              pageIndex: currentPageIndex,
+            });
+            return;
+          }
+          const rx = Math.min(start.x, pt.x);
+          const ry = Math.min(start.y, pt.y);
+          const rw = Math.max(0.015, dx);
+          const rh = Math.max(0.01, dy);
+          const bg = sampleRegionBackgroundColor(canvasRef.current, rx, ry, rw, rh);
+          const mask: ShapeAnnotation = {
+            id: genId('mask'),
+            type: 'rectangle',
+            x: rx,
+            y: ry,
+            width: rw,
+            height: rh,
+            color: bg,
+            fillColor: bg,
+            opacity: 1,
+            strokeWidth: 0,
+            pageIndex: currentPageIndex,
+          };
+          onAddAnnotation(mask);
+          return;
+        }
+
+        if (!draggedBox) {
+          if (activeTool === 'edit-text') {
+            const snapped = snapCanvasWordAtPoint({
+              canvas: canvasRef.current,
+              relX: pt.x,
+              relY: pt.y,
+              renderScale: Math.max(1, zoom) * 1.5,
+            });
+            if (snapped) {
+              setNewTextPrompt({
+                relX: snapped.relX,
+                relY: snapped.relY,
+                coverWidth: snapped.coverWidth,
+                coverHeight: snapped.coverHeight,
+                bgColor: snapped.bgColor,
+                suggestedFontSize: snapped.suggestedFontSize,
+                suggestedColor: snapped.inkColor,
+              });
+              setNewTextValue('');
+              return;
+            }
+          }
+          setNewTextPrompt({ relX: pt.x, relY: pt.y });
+          setNewTextValue('');
+          return;
+        }
+        const rx = Math.min(start.x, pt.x);
+        const ry = Math.min(start.y, pt.y);
+        const rw = Math.max(0.02, dx);
+        const rh = Math.max(0.014, dy);
+        const bg = sampleRegionBackgroundColor(canvasRef.current, rx, ry, rw, rh);
+        const ink = sampleRegionInkColor(canvasRef.current, rx, ry, rw, rh, bg);
+        const basePageH = displaySize.height / Math.max(0.25, zoom);
+        const fitFontPt = Math.max(8, Math.min(48, Math.round(rh * basePageH * 0.72)));
+        setNewTextPrompt({
+          relX: rx,
+          relY: ry,
+          coverWidth: rw,
+          coverHeight: rh,
+          bgColor: bg,
+          suggestedFontSize: fitFontPt,
+          suggestedColor: ink,
+        });
+        setNewTextValue('');
+        return;
+      }
+
+      if (!isDrawing) return;
       setIsDrawing(false);
 
       if (activeTool === 'draw' && drawingPoints.length > 1) {
@@ -517,6 +928,10 @@ export function EditorCanvas({
     },
     [
       dragState,
+      pageAnnotations,
+      textBlocks,
+      displaySize.height,
+      zoom,
       isDrawing,
       activeTool,
       drawingPoints,
@@ -526,6 +941,8 @@ export function EditorCanvas({
       shapeStart,
       shapeCurrent,
       onAddAnnotation,
+      onDeleteAnnotation,
+      onUpdateTextBlock,
     ],
   );
 
@@ -542,9 +959,7 @@ export function EditorCanvas({
       ? 'text'
       : activeTool === 'select'
         ? 'default'
-        : activeTool === 'eraser'
-          ? 'not-allowed'
-          : 'crosshair';
+        : 'crosshair';
 
   const touchBehavior =
     activeTool === 'select' || activeTool === 'edit-text' ? 'pan-x pan-y' : 'none';
@@ -553,7 +968,7 @@ export function EditorCanvas({
     <div className="relative flex flex-col items-center">
       {selectedAnnotation ? (
         <div
-          className="mb-2 flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-info-border)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-xs text-white shadow-lg"
+          className="mb-2 flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-info-border)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-xs text-[var(--color-text-primary)] shadow-lg"
           role="region"
           aria-label="Selected item controls"
         >
@@ -636,7 +1051,7 @@ export function EditorCanvas({
         <canvas ref={canvasRef} style={{ width: pageW, height: pageH, display: 'block' }} />
 
         {isRendering ? (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45">
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#F6EFE6]/70">
             <Spinner label="Rendering PDF page..." />
           </div>
         ) : null}
@@ -676,47 +1091,18 @@ export function EditorCanvas({
               >
                 {isSelected ? (
                   <div
-                    className="relative z-30 flex flex-col gap-1 rounded border-2 border-[var(--color-accent-primary)] p-1 shadow-xl"
-                    style={{ backgroundColor: blk.bgColor }}
+                    className="relative z-40 rounded border border-[var(--color-accent-primary)] shadow-lg"
+                    style={{ backgroundColor: blk.bgColor, padding: 0 }}
                     onPointerDown={(e) => {
                       e.stopPropagation();
                     }}
                   >
-                    <textarea
-                      ref={inlineTextEditRef}
-                      value={editingBlockDraft}
-                      onChange={(e) => {
-                        setEditingBlockDraft(e.target.value);
-                      }}
-                      onKeyDown={(e) => {
-                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                          e.preventDefault();
-                          onUpdateTextBlock(currentPageIndex, blk.id, {
-                            editedText: editingBlockDraft,
-                            isDeleted: editingBlockDraft.length === 0,
-                          });
-                          onSelectTextBlock(null);
-                        } else if (e.key === 'Escape') {
-                          e.preventDefault();
-                          onSelectTextBlock(null);
-                        }
-                      }}
-                      rows={Math.max(1, editingBlockDraft.split('\n').length)}
-                      aria-label="Edit PDF text content"
-                      style={{
-                        width: Math.max(140, blk.width * pageW + 24),
-                        fontSize: scaledFontPx,
-                        fontFamily: cssFontFamily(blk.fontFamily),
-                        fontWeight: blk.isBold ? 'bold' : 'normal',
-                        fontStyle: blk.isItalic ? 'italic' : 'normal',
-                        color: blk.color,
-                        backgroundColor: 'transparent',
-                        outline: 'none',
-                        resize: 'both',
-                        lineHeight: 1.2,
-                      }}
-                    />
-                    <div className="flex flex-wrap items-center gap-1 bg-black/90 p-1 rounded text-[11px]">
+                    <div
+                      className="absolute left-0 z-50 flex items-center gap-1 whitespace-nowrap rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-brand-dark)] px-1.5 py-0.5 text-[11px] shadow-xl"
+                      style={
+                        blk.y < 0.08 ? { top: 'calc(100% + 4px)' } : { bottom: 'calc(100% + 4px)' }
+                      }
+                    >
                       <button
                         type="button"
                         onClick={() => {
@@ -765,28 +1151,146 @@ export function EditorCanvas({
                         Cancel
                       </button>
                     </div>
+                    {!editingBlockDraft.includes('\n') && !blk.originalText.includes('\n') ? (
+                      <input
+                        ref={inlineInputRef}
+                        type="text"
+                        value={editingBlockDraft}
+                        placeholder={
+                          blk.source === 'visual' ? 'Type replacement text...' : 'Edit text...'
+                        }
+                        onChange={(e) => {
+                          setEditingBlockDraft(e.target.value);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && e.shiftKey) {
+                            e.preventDefault();
+                            setEditingBlockDraft((prev) => `${prev}\n`);
+                          } else if (e.key === 'Enter') {
+                            e.preventDefault();
+                            onUpdateTextBlock(currentPageIndex, blk.id, {
+                              editedText: editingBlockDraft,
+                              isDeleted: editingBlockDraft.length === 0,
+                            });
+                            onSelectTextBlock(null);
+                          } else if (e.key === 'Escape') {
+                            e.preventDefault();
+                            onSelectTextBlock(null);
+                          }
+                        }}
+                        aria-label="Edit PDF text content"
+                        style={{
+                          width: Math.max(96, blk.width * pageW + 18),
+                          height: Math.max(16, Math.round(blk.height * pageH + 2)),
+                          fontSize: scaledFontPx,
+                          fontFamily: cssFontFamily(blk.fontFamily),
+                          fontWeight: blk.isBold ? 'bold' : 'normal',
+                          fontStyle: blk.isItalic ? 'italic' : 'normal',
+                          color: blk.color,
+                          backgroundColor: 'transparent',
+                          border: 'none',
+                          padding: '0 2px',
+                          margin: 0,
+                          outline: 'none',
+                          lineHeight: 1.05,
+                        }}
+                      />
+                    ) : (
+                      <textarea
+                        ref={inlineTextareaRef}
+                        value={editingBlockDraft}
+                        placeholder={
+                          blk.source === 'visual' ? 'Type replacement text...' : 'Edit text...'
+                        }
+                        onChange={(e) => {
+                          setEditingBlockDraft(e.target.value);
+                        }}
+                        onKeyDown={(e) => {
+                          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                            e.preventDefault();
+                            onUpdateTextBlock(currentPageIndex, blk.id, {
+                              editedText: editingBlockDraft,
+                              isDeleted: editingBlockDraft.length === 0,
+                            });
+                            onSelectTextBlock(null);
+                          } else if (e.key === 'Escape') {
+                            e.preventDefault();
+                            onSelectTextBlock(null);
+                          }
+                        }}
+                        rows={Math.max(1, editingBlockDraft.split('\n').length)}
+                        aria-label="Edit PDF text content"
+                        style={{
+                          width: Math.max(120, blk.width * pageW + 18),
+                          fontSize: scaledFontPx,
+                          fontFamily: cssFontFamily(blk.fontFamily),
+                          fontWeight: blk.isBold ? 'bold' : 'normal',
+                          fontStyle: blk.isItalic ? 'italic' : 'normal',
+                          color: blk.color,
+                          backgroundColor: 'transparent',
+                          padding: '0 2px',
+                          outline: 'none',
+                          resize: 'both',
+                          lineHeight: 1.12,
+                        }}
+                      />
+                    )}
                   </div>
                 ) : (
                   <button
                     type="button"
-                    aria-label={`Edit existing text: ${blk.originalText.slice(0, 40)}`}
+                    aria-label={
+                      blk.originalText
+                        ? `Edit existing text: ${blk.originalText.slice(0, 40)}`
+                        : `Replace detected region on page ${String(currentPageIndex + 1)}`
+                    }
                     onClick={(e) => {
                       e.stopPropagation();
+                      const btnRect = e.currentTarget.getBoundingClientRect();
+                      const boxW = Math.max(1, btnRect.width || blk.width * pageW);
+                      const relClickX =
+                        Number.isFinite(e.clientX) && btnRect.width > 0
+                          ? clamp01((e.clientX - btnRect.left) / boxW)
+                          : 0;
+                      const initialDraft = blk.isDeleted ? '' : blk.editedText;
+                      pendingCaretIndexRef.current = computeClickCaretIndex({
+                        text: initialDraft,
+                        relClickXInBox: relClickX,
+                        boxWidthPx: boxW,
+                        fontSizePx: scaledFontPx,
+                        fontFamily: blk.fontFamily,
+                        isBold: blk.isBold,
+                        isItalic: blk.isItalic,
+                      });
+                      if (blk.source === 'visual' && !blk.isDeleted && blk.editedText === '') {
+                        pendingVisualAnchorRef.current = {
+                          pageIndex: currentPageIndex,
+                          x: blk.x,
+                          y: blk.y,
+                          width: blk.width,
+                          height: blk.height,
+                          relClickX,
+                        };
+                      } else {
+                        pendingVisualAnchorRef.current = null;
+                      }
                       setNewTextPrompt(null);
-                      setEditingBlockDraft(blk.isDeleted ? '' : blk.editedText);
+                      setEditingBlockDraft(initialDraft);
                       onSelectTextBlock(blk.id);
                     }}
+                    title={blk.isDeleted ? 'Erased (click to restore or edit)' : undefined}
                     className={`block h-full w-full text-left transition-colors ${
-                      activeTool === 'edit-text'
-                        ? 'border border-dashed border-[#8B5CF6]/55 hover:border-[#8B5CF6] hover:bg-[#8B5CF6]/15'
-                        : ''
+                      blk.isDeleted
+                        ? 'hover:border hover:border-dashed hover:border-red-400/75'
+                        : activeTool === 'edit-text'
+                          ? 'border border-dashed border-[#9A3412]/55 hover:border-[#9A3412] hover:bg-[#9A3412]/10'
+                          : ''
                     }`}
                     style={{
+                      cursor: activeTool === 'edit-text' ? 'text' : 'pointer',
                       lineHeight: 1.15,
                       whiteSpace: 'pre-wrap',
                       wordBreak: 'break-word',
-                      textDecoration: blk.isDeleted ? 'line-through' : 'none',
-                      opacity: blk.isDeleted ? 0.35 : 1,
                       backgroundColor: isEdited || blk.isDeleted ? blk.bgColor : 'transparent',
                       color: blk.color,
                       fontSize: scaledFontPx,
@@ -795,11 +1299,7 @@ export function EditorCanvas({
                       fontStyle: blk.isItalic ? 'italic' : 'normal',
                     }}
                   >
-                    {isEdited || blk.isDeleted
-                      ? blk.isDeleted
-                        ? blk.originalText
-                        : blk.editedText
-                      : ''}
+                    {blk.isDeleted ? '' : isEdited ? blk.editedText : ''}
                   </button>
                 )}
               </div>
@@ -842,11 +1342,14 @@ export function EditorCanvas({
                     strokeWidth={ann.width * zoom}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    style={isSelected ? { filter: 'drop-shadow(0 0 4px #8B5CF6)' } : undefined}
+                    style={isSelected ? { filter: 'drop-shadow(0 0 4px #9A3412)' } : undefined}
                   />
                 );
               }
               if (ann.type === 'rectangle') {
+                if (ann.strokeWidth === 0 && ann.fillColor) {
+                  return null;
+                }
                 return (
                   <rect
                     key={ann.id}
@@ -854,9 +1357,12 @@ export function EditorCanvas({
                     y={ann.y * pageH}
                     width={ann.width * pageW}
                     height={ann.height * pageH}
-                    fill="none"
-                    stroke={ann.color}
-                    strokeWidth={ann.strokeWidth * zoom}
+                    fill={ann.fillColor ?? 'none'}
+                    opacity={ann.opacity}
+                    stroke={isSelected ? '#9A3412' : ann.strokeWidth > 0 ? ann.color : 'none'}
+                    strokeWidth={
+                      ann.strokeWidth > 0 ? ann.strokeWidth * zoom : isSelected ? 1.5 : 0
+                    }
                     strokeDasharray={isSelected ? '5,3' : undefined}
                   />
                 );
@@ -886,7 +1392,7 @@ export function EditorCanvas({
                     height={ann.height * pageH}
                     fill={ann.color}
                     opacity={ann.opacity}
-                    stroke={isSelected ? '#8B5CF6' : 'none'}
+                    stroke={isSelected ? '#9A3412' : 'none'}
                     strokeWidth={1.5}
                   />
                 );
@@ -1024,6 +1530,23 @@ export function EditorCanvas({
                 />
               )
             ) : null}
+            {/* Live whiteout / replace-word region preview */}
+            {regionDrag &&
+            (Math.abs(regionDrag.current.x - regionDrag.start.x) >= 0.014 ||
+              Math.abs(regionDrag.current.y - regionDrag.start.y) >= 0.01) ? (
+              <rect
+                x={Math.min(regionDrag.start.x, regionDrag.current.x) * pageW}
+                y={Math.min(regionDrag.start.y, regionDrag.current.y) * pageH}
+                width={Math.abs(regionDrag.current.x - regionDrag.start.x) * pageW}
+                height={Math.abs(regionDrag.current.y - regionDrag.start.y) * pageH}
+                fill={
+                  regionDrag.mode === 'whiteout' ? 'rgba(255,255,255,0.85)' : 'rgba(154,52,18,0.18)'
+                }
+                stroke="#9A3412"
+                strokeWidth={2}
+                strokeDasharray="4,2"
+              />
+            ) : null}
           </svg>
 
           {/* Image & Text Annotations (crisp HTML overlays so re-editing and moving are effortless) */}
@@ -1039,7 +1562,7 @@ export function EditorCanvas({
                     top: `${String(ann.y * 100)}%`,
                     width: `${String(ann.width * 100)}%`,
                     height: `${String(ann.height * 100)}%`,
-                    outline: isSelected ? '2px dashed #8B5CF6' : 'none',
+                    outline: isSelected ? '2px dashed #9A3412' : 'none',
                   }}
                 >
                   <img
@@ -1077,7 +1600,7 @@ export function EditorCanvas({
                       fontStyle: ann.fontStyle,
                       color: ann.color,
                       background: 'rgba(255,255,255,0.92)',
-                      border: '2px solid #8B5CF6',
+                      border: '2px solid #9A3412',
                       borderRadius: 4,
                       padding: '2px 4px',
                       minWidth: 120,
@@ -1093,6 +1616,13 @@ export function EditorCanvas({
                     position: 'absolute',
                     left: `${String(ann.x * 100)}%`,
                     top: `${String(ann.y * 100)}%`,
+                    ...(ann.bgColor && ann.coverWidth && ann.coverHeight
+                      ? {
+                          minWidth: ann.coverWidth * pageW,
+                          minHeight: ann.coverHeight * pageH,
+                          backgroundColor: ann.bgColor,
+                        }
+                      : {}),
                     fontSize: ann.fontSize * zoom,
                     fontFamily: cssFontFamily(ann.fontFamily),
                     fontWeight: ann.fontWeight,
@@ -1100,7 +1630,7 @@ export function EditorCanvas({
                     color: ann.color,
                     whiteSpace: 'pre-wrap',
                     lineHeight: 1.25,
-                    outline: isSelected ? '2px dashed #8B5CF6' : 'none',
+                    outline: isSelected ? '2px dashed #9A3412' : 'none',
                     padding: '1px 3px',
                     borderRadius: 3,
                   }}
@@ -1112,6 +1642,31 @@ export function EditorCanvas({
             return null;
           })}
         </div>
+
+        {/* Whiteout Erase Masks Layer above textBlocks so Erase works over BOTH PDF pixels & edited blocks */}
+        <svg
+          width={pageW}
+          height={pageH}
+          className="pointer-events-none absolute inset-0"
+          style={{ zIndex: 25, overflow: 'visible' }}
+        >
+          {pageAnnotations
+            .filter(
+              (ann): ann is ShapeAnnotation =>
+                ann.type === 'rectangle' && ann.strokeWidth === 0 && Boolean(ann.fillColor),
+            )
+            .map((mask) => (
+              <rect
+                key={mask.id}
+                x={mask.x * pageW}
+                y={mask.y * pageH}
+                width={mask.width * pageW}
+                height={mask.height * pageH}
+                fill={mask.fillColor ?? '#FFFFFF'}
+                opacity={mask.opacity}
+              />
+            ))}
+        </svg>
 
         {/* Inline Add-New-Text Prompt (topmost stacking context z-40 so typing works over any page) */}
         {newTextPrompt ? (
@@ -1126,14 +1681,50 @@ export function EditorCanvas({
               e.stopPropagation();
             }}
           >
-            <textarea
+            <div
+              className="absolute left-0 z-50 flex items-center gap-1 whitespace-nowrap rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-brand-dark)] px-1.5 py-0.5 text-xs shadow-xl"
+              style={
+                newTextPrompt.relY < 0.08
+                  ? { top: 'calc(100% + 4px)' }
+                  : { bottom: 'calc(100% + 4px)' }
+              }
+            >
+              <button
+                type="button"
+                onClick={commitNewText}
+                className="rounded bg-[var(--color-accent-primary)] px-2 py-0.5 font-semibold text-white"
+              >
+                {newTextPrompt.bgColor ? 'Replace Text' : 'Add'}
+              </button>
+              {newTextPrompt.bgColor ? (
+                <button
+                  type="button"
+                  onClick={commitWhiteoutOnly}
+                  className="rounded bg-red-600 px-2 py-0.5 font-semibold text-white"
+                >
+                  Erase Only
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => {
+                  setNewTextPrompt(null);
+                  setNewTextValue('');
+                }}
+                className="rounded px-1.5 py-0.5 text-neutral-300"
+              >
+                Cancel
+              </button>
+            </div>
+            <input
               ref={newTextInputRef}
+              type="text"
               value={newTextValue}
               onChange={(e) => {
                 setNewTextValue(e.target.value);
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key === 'Enter') {
                   e.preventDefault();
                   commitNewText();
                 }
@@ -1143,41 +1734,32 @@ export function EditorCanvas({
                 }
               }}
               placeholder="Type text..."
-              rows={2}
               style={{
-                minWidth: 150,
-                fontSize: activeFontSize * zoom,
+                minWidth: newTextPrompt.coverWidth
+                  ? Math.max(84, newTextPrompt.coverWidth * pageW + 8)
+                  : 120,
+                height: newTextPrompt.coverHeight
+                  ? Math.max(18, Math.round(newTextPrompt.coverHeight * pageH + 2))
+                  : Math.max(
+                      22,
+                      Math.round((newTextPrompt.suggestedFontSize ?? activeFontSize) * zoom * 1.3),
+                    ),
+                fontSize: (newTextPrompt.suggestedFontSize ?? activeFontSize) * zoom,
                 fontFamily: cssFontFamily(activeFontFamily),
                 fontWeight: activeBold ? 'bold' : 'normal',
                 fontStyle: activeItalic ? 'italic' : 'normal',
-                color: activeColor,
-                background: 'rgba(255,255,255,0.95)',
-                border: '2px solid #8B5CF6',
-                borderRadius: 6,
-                padding: '4px 6px',
+                color:
+                  activeColor !== '#111827' && activeColor !== '#1C1917'
+                    ? activeColor
+                    : (newTextPrompt.suggestedColor ?? activeColor),
+                background: newTextPrompt.bgColor ?? 'rgba(255,255,255,0.95)',
+                border: '1.5px solid #9A3412',
+                borderRadius: 3,
+                padding: '0 4px',
                 outline: 'none',
-                lineHeight: 1.2,
+                lineHeight: 1.05,
               }}
             />
-            <div className="mt-1 flex gap-1">
-              <button
-                type="button"
-                onClick={commitNewText}
-                className="rounded bg-[var(--color-accent-primary)] px-2.5 py-1 text-xs font-semibold text-white"
-              >
-                Add
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewTextPrompt(null);
-                  setNewTextValue('');
-                }}
-                className="rounded bg-black/85 px-2.5 py-1 text-xs text-white"
-              >
-                Cancel
-              </button>
-            </div>
           </div>
         ) : null}
       </div>

@@ -62,7 +62,7 @@ const initialState: EditorState = {
     text: 'CONFIDENTIAL',
     opacity: 0.2,
     fontSize: 44,
-    color: '#8B5CF6',
+    color: '#9A3412',
     angleDegrees: 35,
   },
   pageNumbers: {
@@ -118,7 +118,9 @@ function editorReducer(state: EditorState, action: Action): EditorState {
         undoStack: [...state.undoStack, takeSnapshot(state)],
         redoStack: [],
         annotations: [...state.annotations, action.annotation],
-        selectedAnnotationId: action.annotation.id,
+        selectedAnnotationId: action.annotation.id.startsWith('mask-')
+          ? null
+          : action.annotation.id,
       };
 
     case 'UPDATE_ANNOTATION':
@@ -151,9 +153,21 @@ function editorReducer(state: EditorState, action: Action): EditorState {
       };
 
     case 'REGISTER_PAGE_TEXT_BLOCKS': {
-      // Preserve existing page edits if already extracted and edited
-      if (state.textBlocksByPage[action.pageIndex] !== undefined) {
-        return state;
+      // Preserve user edits or already-extracted native/OCR text blocks,
+      // while allowing real OCR / native extraction to upgrade pure visual placeholders cleanly.
+      const existing = state.textBlocksByPage[action.pageIndex];
+      if (existing !== undefined) {
+        const existingIsPristinePlaceholder =
+          existing.length === 0 ||
+          existing.every(
+            (b) => b.source === 'visual' && !b.isDeleted && b.editedText === b.originalText,
+          );
+        const incomingHasRecognizedText = action.blocks.some(
+          (b) => b.source !== 'visual' && b.originalText.trim().length > 0,
+        );
+        if (!existingIsPristinePlaceholder || !incomingHasRecognizedText) {
+          return state;
+        }
       }
       return {
         ...state,

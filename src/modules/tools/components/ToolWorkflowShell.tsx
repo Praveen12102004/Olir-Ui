@@ -193,7 +193,7 @@ export function ToolWorkflowShell({
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-3 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <input
         ref={inputRef}
         type="file"
@@ -222,7 +222,9 @@ export function ToolWorkflowShell({
           <Badge variant="success">100% Free · Zero Quotas</Badge>
           <Badge variant="accent">{executionLocationLabel}</Badge>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{title}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
+          {title}
+        </h1>
         <p className="mx-auto mt-2 max-w-2xl text-sm text-[var(--color-text-secondary)] sm:text-base">
           {description}
         </p>
@@ -302,7 +304,7 @@ export function ToolWorkflowShell({
         <div className="space-y-5">
           <Card className="space-y-4 p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-default)] pb-3">
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
                 Selected Files ({String(files.length)})
               </h2>
               <div className="flex flex-wrap gap-2">
@@ -335,7 +337,7 @@ export function ToolWorkflowShell({
                   className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] px-3 py-2.5"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-white">
+                    <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">
                       {multiple ? `${String(idx + 1)}. ` : ''}
                       {file.name}
                     </p>
@@ -444,7 +446,9 @@ export function ToolWorkflowShell({
             <div className="flex justify-center">
               <Badge variant="success">Completed · Ready to Download</Badge>
             </div>
-            <h2 className="mt-3 text-2xl font-bold text-white">{result.summary}</h2>
+            <h2 className="mt-3 text-2xl font-bold text-[var(--color-text-primary)]">
+              {result.summary}
+            </h2>
             {result.originalBytes !== undefined && result.outputBytes !== undefined ? (
               <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
                 Input: {formatBytes(result.originalBytes)} → Output:{' '}
@@ -453,7 +457,7 @@ export function ToolWorkflowShell({
             ) : null}
 
             {executionLocationLabel === 'Private Browser Processing' ? (
-              <div className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-950/40 px-3 py-1 text-[11px] font-medium text-emerald-300">
+              <div className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-[var(--color-success-border)] bg-[var(--color-success-bg)] px-3 py-1 text-[11px] font-medium text-[var(--color-success-text)]">
                 <span>🛡 0 KB Uploaded · Zero-Knowledge Privacy Receipt (100% Web Worker)</span>
               </div>
             ) : null}
@@ -499,7 +503,7 @@ export function ToolWorkflowShell({
             ) : null}
 
             {result.inspectionReport ? (
-              <div className="mt-6 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/70 p-4 text-left">
+              <div className="mt-6 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-4 text-left">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-primary-text)]">
                   Detailed Engine Report
                 </p>
@@ -547,11 +551,13 @@ export function ToolWorkflowShell({
 
       {faqItems && faqItems.length > 0 ? (
         <section aria-label={`${title} frequently asked questions`} className="space-y-3 pt-4">
-          <h2 className="text-lg font-bold text-white">How {title} Works · FAQ</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+            How {title} Works · FAQ
+          </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {faqItems.map((item) => (
               <Card key={item.q} className="p-4">
-                <h3 className="text-sm font-semibold text-white">{item.q}</h3>
+                <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{item.q}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
                   {item.a}
                 </p>

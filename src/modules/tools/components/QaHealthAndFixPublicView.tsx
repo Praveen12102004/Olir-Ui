@@ -127,7 +127,7 @@ export function QaHealthAndFixPublicView() {
           <Badge variant="accent">PDF Health &amp; QA Engine</Badge>
           <Badge variant="success">1-Click Auto-Fix</Badge>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
           PDF Health Audit &amp; 1-Click Remediator
         </h1>
         <p className="mx-auto max-w-2xl text-sm text-[var(--color-text-secondary)]">
@@ -141,7 +141,10 @@ export function QaHealthAndFixPublicView() {
       <Card className="space-y-4 p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="qa-file-input" className="mb-1.5 block text-xs font-medium text-white">
+            <label
+              htmlFor="qa-file-input"
+              className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Select PDF Document
             </label>
             <input
@@ -154,7 +157,7 @@ export function QaHealthAndFixPublicView() {
                 setFixOutcome(null);
                 setErrorMsg(null);
               }}
-              className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+              className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <Button
@@ -179,7 +182,10 @@ export function QaHealthAndFixPublicView() {
             </div>
           </div>
           <div>
-            <label htmlFor="qa-page-size" className="mb-1.5 block text-xs font-medium text-white">
+            <label
+              htmlFor="qa-page-size"
+              className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Auto-Fix Page Size Normalization
             </label>
             <select
@@ -188,7 +194,7 @@ export function QaHealthAndFixPublicView() {
               onChange={(e) => {
                 setTargetSize(e.target.value as 'keep' | 'a4' | 'letter');
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="keep">Keep Original Page Dimensions</option>
               <option value="a4">Uniform International A4 (Zero Crop)</option>
@@ -240,7 +246,7 @@ export function QaHealthAndFixPublicView() {
       {report ? (
         <Card className="space-y-4 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
               Current Score: {String(report.health_score)} / 100
             </h2>
             <Badge variant={report.health_score >= 90 ? 'success' : 'warning'}>
@@ -257,14 +263,19 @@ export function QaHealthAndFixPublicView() {
               {report.findings.map((f, idx) => (
                 <li
                   key={`${f.category}-${String(idx)}`}
-                  className="rounded border border-[var(--color-border-default)] bg-black/60 px-3 py-2 text-[var(--color-text-secondary)]"
+                  className="rounded border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] px-3 py-2 text-[var(--color-text-secondary)]"
                 >
-                  <strong className="uppercase text-white">[{f.severity}]</strong> {f.message}
+                  <strong className="uppercase text-[var(--color-text-primary)]">
+                    [{f.severity}]
+                  </strong>{' '}
+                  {f.message}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-emerald-300">Zero warnings or script threats found.</p>
+            <p className="text-xs text-[var(--color-success-text)]">
+              Zero warnings or script threats found.
+            </p>
           )}
         </Card>
       ) : null}
@@ -272,7 +283,9 @@ export function QaHealthAndFixPublicView() {
       {fixOutcome ? (
         <Card className="space-y-4 border-[var(--color-success-border)] p-6 text-center">
           <Badge variant="success">Auto-Fix Completed</Badge>
-          <h3 className="text-xl font-bold text-white">{fixOutcome.summary}</h3>
+          <h3 className="text-xl font-bold text-[var(--color-text-primary)]">
+            {fixOutcome.summary}
+          </h3>
           {fixOutcome.details?.actions_applied.length ? (
             <div className="flex flex-wrap justify-center gap-2">
               {fixOutcome.details.actions_applied.map((act) => (

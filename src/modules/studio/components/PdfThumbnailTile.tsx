@@ -134,7 +134,7 @@ export function PdfThumbnailTile({
       }`}
     >
       <div className="mb-2 flex items-center justify-between gap-1 text-xs">
-        <label className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 font-medium text-white">
+        <label className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 font-medium text-[var(--color-text-primary)]">
           <input
             type="checkbox"
             checked={isSelected}
@@ -162,7 +162,7 @@ export function PdfThumbnailTile({
           onPreviewPage(item.originalPageNumber);
         }}
         aria-label={`Preview page ${String(item.originalPageNumber)}`}
-        className="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/80 p-1 focus-visible:outline-2"
+        className="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-1 focus-visible:outline-2"
       >
         {thumbUrl ? (
           <img
@@ -193,7 +193,7 @@ export function PdfThumbnailTile({
             onClick={() => {
               onMovePage(slotIndex, slotIndex - 1);
             }}
-            className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-default)] bg-black/60 px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-white disabled:opacity-35"
+            className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)] disabled:opacity-35"
           >
             ←
           </button>
@@ -204,7 +204,7 @@ export function PdfThumbnailTile({
             onClick={() => {
               onMovePage(slotIndex, slotIndex + 1);
             }}
-            className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-default)] bg-black/60 px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-white disabled:opacity-35"
+            className="min-h-[32px] min-w-[32px] rounded border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)] disabled:opacity-35"
           >
             →
           </button>
@@ -216,7 +216,7 @@ export function PdfThumbnailTile({
           onClick={() => {
             onRotatePage(item.originalPageNumber, 90);
           }}
-          className="min-h-[32px] rounded border border-[var(--color-border-default)] bg-black/60 px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-white"
+          className="min-h-[32px] rounded border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
         >
           ↻ 90°
         </button>

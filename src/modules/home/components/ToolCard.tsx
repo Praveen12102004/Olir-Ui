@@ -25,46 +25,33 @@ export function ToolCard({ tool, onSelect }: ToolCardProps) {
       }}
       onKeyDown={handleKeyDown}
       className={[
-        'group flex min-h-[164px] w-full flex-col justify-between rounded-[var(--radius-lg)] border p-5 text-left transition-all duration-150 cursor-pointer touch-manipulation',
+        'group flex w-full cursor-pointer touch-manipulation flex-row items-start gap-4 rounded-2xl border p-5 text-left shadow-[var(--shadow-card)] transition-all duration-150 sm:min-h-[196px] sm:flex-col sm:justify-between sm:gap-0 sm:p-6',
         'border-[var(--color-border-default)]',
         isLive
-          ? 'bg-[var(--color-bg-surface)] hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-bg-elevated)] hover:shadow-[var(--shadow-accent-glow)]'
-          : 'bg-[var(--color-bg-surface)]/75 opacity-85 hover:border-[var(--color-border-strong)]',
+          ? 'bg-white hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-[var(--shadow-accent-glow)]'
+          : 'bg-white/80 opacity-85 hover:border-[var(--color-border-strong)]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]',
       ].join(' ')}
     >
-      <div>
-        <div className="mb-3.5 flex items-start justify-between gap-2">
-          <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl shadow-md transition-transform group-hover:scale-105"
-            style={{ backgroundColor: tool.iconBg }}
-            aria-hidden="true"
-          >
-            {tool.icon}
-          </div>
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-peach)]/85 text-xl text-[var(--color-accent-primary)] transition-transform group-hover:scale-105 sm:mb-4 sm:h-12 sm:w-12 sm:text-2xl">
+        <span aria-hidden="true">{tool.icon}</span>
+      </div>
 
-          <div className="flex flex-wrap justify-end gap-1">
-            {tool.isNew ? (
-              <span
-                className="rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-                style={{
-                  backgroundColor: 'var(--color-accent-primary-soft)',
-                  color: 'var(--color-accent-primary-text)',
-                  border: '1px solid var(--color-info-border)',
-                }}
-              >
-                New!
-              </span>
-            ) : null}
+      <div className="min-w-0 flex-1 sm:w-full">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-base font-bold text-[var(--color-text-primary)] sm:text-lg lg:text-[19px]">
+            {tool.label}
+          </h3>
 
+          {tool.isNew || !isLive ? (
             <span
-              className="rounded px-2 py-0.5 text-[10px] font-semibold"
+              className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
               style={
                 isLive
                   ? {
-                      backgroundColor: 'var(--color-success-bg)',
-                      color: 'var(--color-success-text)',
-                      border: '1px solid var(--color-success-border)',
+                      backgroundColor: 'var(--color-accent-primary-soft)',
+                      color: 'var(--color-accent-primary-text)',
+                      border: '1px solid var(--color-info-border)',
                     }
                   : {
                       backgroundColor: 'var(--color-bg-subtle)',
@@ -73,24 +60,14 @@ export function ToolCard({ tool, onSelect }: ToolCardProps) {
                     }
               }
             >
-              {isLive ? 'Free · Live' : 'Soon · Free'}
+              {isLive ? 'New' : 'Planned'}
             </span>
-          </div>
+          ) : null}
         </div>
-
-        <h3 className="text-base font-bold text-white">{tool.label}</h3>
-        <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-[15px]">
           {tool.description}
         </p>
       </div>
-
-      {tool.wasPremiumElsewhere ? (
-        <div className="mt-3 pt-1">
-          <span className="text-[11px] font-medium text-[var(--color-accent-primary-text)]">
-            Free here (No Pro lock)
-          </span>
-        </div>
-      ) : null}
     </button>
   );
 }

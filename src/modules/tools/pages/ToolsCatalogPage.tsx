@@ -82,7 +82,9 @@ export function ToolsCatalogPage() {
       ) : (
         <>
           <div className="space-y-3">
-            <h2 className="text-lg font-semibold text-white">Ready Now (Full Free Platform)</h2>
+            <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
+              Ready Now (Full Free Platform)
+            </h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {activeTools.map((tool) => (
                 <Card
@@ -96,7 +98,9 @@ export function ToolsCatalogPage() {
                         {tool.browser_supported ? 'Browser + Cloud' : 'Cloud Worker'}
                       </Badge>
                     </div>
-                    <h3 className="text-base font-semibold text-white">{tool.label}</h3>
+                    <h3 className="text-base font-semibold text-[var(--color-text-primary)]">
+                      {tool.label}
+                    </h3>
                     <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
                       {tool.description}
                     </p>
@@ -119,7 +123,9 @@ export function ToolsCatalogPage() {
           <WorkflowAutomationCard />
 
           <div className="space-y-3 pt-4">
-            <h2 className="text-lg font-semibold text-white">Upcoming / External API Modules</h2>
+            <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
+              Upcoming / External API Modules
+            </h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {plannedTools.map((tool) => (
                 <Card
@@ -131,7 +137,9 @@ export function ToolsCatalogPage() {
                       <Badge variant="neutral">Planned</Badge>
                       <Badge variant="neutral">Family {tool.family}</Badge>
                     </div>
-                    <h3 className="text-base font-semibold text-white">{tool.label}</h3>
+                    <h3 className="text-base font-semibold text-[var(--color-text-primary)]">
+                      {tool.label}
+                    </h3>
                     <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
                       {tool.description}
                     </p>

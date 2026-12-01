@@ -56,6 +56,7 @@ export function AppRouter() {
           >
             <Route path={ROUTES.HOME} element={<HomePage />} />
             <Route path={ROUTES.TOOL_PDF_EDITOR} element={<PdfEditorPage />} />
+            <Route path={ROUTES.TOOL_ANNOTATOR} element={<PdfEditorPage />} />
             <Route path="/tool/:toolSlug" element={<PublicToolPage />} />
             <Route path={ROUTES.VERIFY_SIGNATURE} element={<VerifySignaturePage />} />
             <Route path={ROUTES.SHARE_REDEEM} element={<ShareRedeemPage />} />

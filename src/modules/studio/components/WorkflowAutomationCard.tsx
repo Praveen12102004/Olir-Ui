@@ -62,7 +62,7 @@ export function WorkflowAutomationCard() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <Badge variant="accent">Multi-Step Workflows</Badge>
-          <h2 className="mt-1 text-base font-bold text-white">
+          <h2 className="mt-1 text-base font-bold text-[var(--color-text-primary)]">
             Automated Sequential PDF Pipelines
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
@@ -79,7 +79,7 @@ export function WorkflowAutomationCard() {
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/40 p-4">
+        <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-4">
           <Input
             label="Pipeline Template Name"
             value={name}
@@ -150,16 +150,18 @@ export function WorkflowAutomationCard() {
           </Button>
         </div>
 
-        <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-black/40 p-4">
+        <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-white">Target Document to Process</span>
+            <span className="text-xs font-semibold text-[var(--color-text-primary)]">
+              Target Document to Process
+            </span>
             <select
               aria-label="Target document for workflow"
               value={activeDocId}
               onChange={(e) => {
                 setSelectedDocId(e.target.value);
               }}
-              className="max-w-xs rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-2 py-1 text-xs text-white"
+              className="max-w-xs rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-2 py-1 text-xs text-[var(--color-text-primary)]"
             >
               {docs.map((doc) => (
                 <option key={doc.id} value={doc.id}>
@@ -174,10 +176,12 @@ export function WorkflowAutomationCard() {
               {workflowsQ.data.map((wf) => (
                 <div
                   key={wf.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-3 py-2"
                 >
                   <div>
-                    <p className="text-xs font-semibold text-white">{wf.name}</p>
+                    <p className="text-xs font-semibold text-[var(--color-text-primary)]">
+                      {wf.name}
+                    </p>
                     <p className="text-[11px] text-[var(--color-text-muted)]">
                       {wf.steps.map((s) => s.operation).join(' → ')}
                     </p>

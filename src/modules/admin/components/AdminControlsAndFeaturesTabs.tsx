@@ -41,7 +41,7 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<PlatformFeatureCategory>('security');
   const [icon, setIcon] = useState('⚡');
-  const [iconBg, setIconBg] = useState('#8B5CF6');
+  const [iconBg, setIconBg] = useState('#9A3412');
   const [routePath, setRoutePath] = useState('/tools');
   const [executionMode, setExecutionMode] = useState<PlatformFeatureExecutionMode>('hybrid');
   const [status, setStatus] = useState<PlatformFeatureStatus>('live');
@@ -105,7 +105,9 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
     <div className="grid gap-6 lg:grid-cols-12">
       <Card className="space-y-3 p-5 lg:col-span-5">
         <Badge variant="accent">Dynamic Feature Registry</Badge>
-        <h2 className="text-base font-bold text-white">Add New Feature / Override Built-In</h2>
+        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          Add New Feature / Override Built-In
+        </h2>
         <p className="text-xs text-[var(--color-text-secondary)]">
           Publish new workflows or toggle an existing tool key (e.g. <code>compress-pdf</code>) to
           maintenance, beta, or disabled live without redeploys.
@@ -170,7 +172,10 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label htmlFor="feat-cat" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="feat-cat"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Category
               </label>
               <select
@@ -179,7 +184,7 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
                 onChange={(e) => {
                   setCategory(e.target.value as PlatformFeatureCategory);
                 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-2 py-2 text-xs text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2 py-2 text-xs text-[var(--color-text-primary)]"
               >
                 <option value="organize">Organize</option>
                 <option value="optimize">Optimize</option>
@@ -192,7 +197,10 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
               </select>
             </div>
             <div>
-              <label htmlFor="feat-mode" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="feat-mode"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Engine Mode
               </label>
               <select
@@ -201,7 +209,7 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
                 onChange={(e) => {
                   setExecutionMode(e.target.value as PlatformFeatureExecutionMode);
                 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-2 py-2 text-xs text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2 py-2 text-xs text-[var(--color-text-primary)]"
               >
                 <option value="hybrid">Hybrid</option>
                 <option value="browser">Browser</option>
@@ -210,7 +218,10 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
               </select>
             </div>
             <div>
-              <label htmlFor="feat-status" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="feat-status"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Initial State
               </label>
               <select
@@ -219,7 +230,7 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
                 onChange={(e) => {
                   setStatus(e.target.value as PlatformFeatureStatus);
                 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-2 py-2 text-xs text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2 py-2 text-xs text-[var(--color-text-primary)]"
               >
                 <option value="live">Live</option>
                 <option value="beta">Beta</option>
@@ -229,7 +240,7 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-white">
+          <label className="flex items-center gap-2 text-xs text-[var(--color-text-primary)]">
             <input
               type="checkbox"
               checked={isNew}
@@ -259,7 +270,9 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
       </Card>
 
       <Card className="space-y-4 p-5 lg:col-span-7">
-        <h2 className="text-base font-bold text-white">Managed Platform Features</h2>
+        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          Managed Platform Features
+        </h2>
         {featuresQ.isLoading ? (
           <Spinner />
         ) : (featuresQ.data?.length ?? 0) === 0 ? (
@@ -275,7 +288,7 @@ export function AdminFeaturesTab({ onNotify }: { onNotify: (msg: string) => void
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-white">
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">
                       {feat.icon} {feat.label}
                     </span>
                     <Badge
@@ -426,7 +439,9 @@ export function AdminControlsTab({ onNotify }: { onNotify: (msg: string) => void
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="space-y-4 p-5 lg:col-span-6">
-          <h2 className="text-base font-bold text-white">Global Operational Kill-Switches</h2>
+          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+            Global Operational Kill-Switches
+          </h2>
           {!ctrl ? (
             <Spinner />
           ) : (
@@ -439,7 +454,9 @@ export function AdminControlsTab({ onNotify }: { onNotify: (msg: string) => void
                     className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-3"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-white">{sw.label}</p>
+                      <p className="text-sm font-semibold text-[var(--color-text-primary)]">
+                        {sw.label}
+                      </p>
                       <p className="text-xs text-[var(--color-text-muted)]">{sw.detail}</p>
                     </div>
                     <Button
@@ -484,7 +501,9 @@ export function AdminControlsTab({ onNotify }: { onNotify: (msg: string) => void
 
         <Card className="space-y-4 p-5 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-white">User Access &amp; Role Controls</h2>
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+              User Access &amp; Role Controls
+            </h2>
             <Badge variant="neutral">{String(usersQ.data?.total ?? 0)} accounts</Badge>
           </div>
           <Input
@@ -503,7 +522,9 @@ export function AdminControlsTab({ onNotify }: { onNotify: (msg: string) => void
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-white">{u.display_name}</span>
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+                      {u.display_name}
+                    </span>
                     <Badge variant={u.platform_role === 'admin' ? 'accent' : 'neutral'}>
                       {u.platform_role}
                     </Badge>
@@ -547,7 +568,7 @@ export function AdminControlsTab({ onNotify }: { onNotify: (msg: string) => void
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <Badge variant="success">Clean-Room IP &amp; Copyright Safety Verified</Badge>
-            <h3 className="mt-2 text-sm font-bold text-white">
+            <h3 className="mt-2 text-sm font-bold text-[var(--color-text-primary)]">
               Original Brand Identity &amp; Permissive Dependency Posture
             </h3>
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
@@ -727,7 +748,7 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <Badge variant="accent">Ad Slot Maintenance &amp; Multi-Company Loop</Badge>
-            <h2 className="mt-1 text-base font-bold text-white">
+            <h2 className="mt-1 text-base font-bold text-[var(--color-text-primary)]">
               Master Ad Kill-Switch, Placement Controls &amp; Loop Timing
             </h2>
           </div>
@@ -759,7 +780,9 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
                 key={slot.key}
                 className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-bg-subtle)] p-3"
               >
-                <span className="text-xs font-semibold text-white">{slot.title}</span>
+                <span className="text-xs font-semibold text-[var(--color-text-primary)]">
+                  {slot.title}
+                </span>
                 <Button
                   size="sm"
                   variant={on ? 'primary' : 'danger'}
@@ -792,7 +815,10 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
             variant="secondary"
             disabled={toggleSlotCtrlMut.isPending}
             onClick={() => {
-              const clamped = Math.min(120, Math.max(3, Math.round(Number(loopIntervalValue) || 8)));
+              const clamped = Math.min(
+                120,
+                Math.max(3, Math.round(Number(loopIntervalValue) || 8)),
+              );
               toggleSlotCtrlMut.mutate({ ad_rotation_interval_seconds: clamped });
             }}
           >
@@ -812,7 +838,7 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
             <Badge variant={pendingCampaigns.length > 0 ? 'warning' : 'success'}>
               Admin Approval Gate ({String(pendingCampaigns.length)} pending)
             </Badge>
-            <h2 className="mt-1 text-base font-bold text-white">
+            <h2 className="mt-1 text-base font-bold text-[var(--color-text-primary)]">
               Pending Sponsor Campaigns (Must Approve Before Ad Loop)
             </h2>
           </div>
@@ -820,7 +846,8 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
 
         {pendingCampaigns.length === 0 ? (
           <p className="text-xs text-[var(--color-text-muted)]">
-            No sponsor creatives waiting in the approval queue right now. Self-serve submissions from
+            No sponsor creatives waiting in the approval queue right now. Self-serve submissions
+            from
             <code> /sponsor </code> automatically pause here until you approve them.
           </p>
         ) : (
@@ -830,21 +857,26 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
               return (
                 <div
                   key={camp.id}
-                  className="space-y-3 rounded-[var(--radius-md)] border border-amber-500/30 bg-[var(--color-bg-subtle)] p-4"
+                  className="space-y-3 rounded-[var(--radius-md)] border border-[var(--color-warning-border)] bg-[var(--color-bg-subtle)] p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-white">{camp.headline}</span>
+                        <span className="text-sm font-bold text-[var(--color-text-primary)]">
+                          {camp.headline}
+                        </span>
                         <Badge variant="warning">Pending Approval</Badge>
                         <Badge variant="accent">{camp.placement}</Badge>
                       </div>
                       <p className="text-xs text-[var(--color-text-secondary)]">
-                        Company: <strong className="text-white">{camp.advertiser_name}</strong> ·
-                        Title: {camp.title} · URL: {camp.target_url}
+                        Company:{' '}
+                        <strong className="text-[var(--color-text-primary)]">
+                          {camp.advertiser_name}
+                        </strong>{' '}
+                        · Title: {camp.title} · URL: {camp.target_url}
                       </p>
                       <p className="text-xs text-[var(--color-text-muted)]">{camp.body_text}</p>
-                      <p className="text-[11px] text-emerald-300">
+                      <p className="text-[11px] font-medium text-[var(--color-success-text)]">
                         Proposed Terms: Flat {formatUsdCents(camp.flat_fee_cents ?? 0)} · CPM{' '}
                         {formatUsdCents(camp.cpm_cents ?? 0)} · CPC{' '}
                         {formatUsdCents(camp.cpc_cents ?? 0)}
@@ -883,7 +915,7 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
                       onChange={(e) => {
                         setRejectReasons((prev) => ({ ...prev, [camp.id]: e.target.value }));
                       }}
-                      className="min-w-[180px] flex-1 rounded border border-[var(--color-border-strong)] bg-black px-2.5 py-1.5 text-xs text-white"
+                      className="min-w-[180px] flex-1 rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-2.5 py-1.5 text-xs text-[var(--color-text-primary)]"
                     />
                     <Button
                       size="sm"
@@ -909,7 +941,9 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
           <Card className="space-y-3 p-5">
-            <h2 className="text-sm font-bold text-white">1. Add Sponsor Organization</h2>
+            <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
+              1. Add Sponsor Organization
+            </h2>
             <Input
               label="Sponsor Name"
               value={advName}
@@ -941,7 +975,7 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
           </Card>
 
           <Card className="space-y-3 p-5">
-            <h2 className="text-sm font-bold text-white">
+            <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
               2. Launch Sponsor Creative &amp; Revenue Rates
             </h2>
             <select
@@ -950,7 +984,7 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
               onChange={(e) => {
                 setCampAdvId(e.target.value);
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)]"
             >
               <option value="">Select Sponsor...</option>
               {adsQ.data?.advertisers.map((adv) => (
@@ -973,7 +1007,7 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
               onChange={(e) => {
                 setCampPlacement(e.target.value as AdPlacementStage);
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)]"
             >
               <option value="starting">Starting Stage</option>
               <option value="processing">Processing / Upload Stage</option>
@@ -1043,7 +1077,7 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
                 }}
               />
             </div>
-            <label className="flex items-center gap-2 text-xs text-white">
+            <label className="flex items-center gap-2 text-xs text-[var(--color-text-primary)]">
               <input
                 type="checkbox"
                 checked={queueForApproval}
@@ -1086,7 +1120,7 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
         <div className="space-y-4 lg:col-span-7">
           <Card className="space-y-4 p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-[var(--color-text-primary)]">
                 Live Sponsorship Telemetry &amp; Maintenance
               </h2>
               <Badge variant="neutral">
@@ -1108,7 +1142,9 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-white">{camp.headline}</span>
+                        <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+                          {camp.headline}
+                        </span>
                         <Badge
                           variant={
                             camp.status === 'active'
@@ -1190,7 +1226,9 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
           </Card>
 
           <Card className="space-y-3 p-5">
-            <h2 className="text-sm font-bold text-white">Registered Sponsors</h2>
+            <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
+              Registered Sponsors
+            </h2>
             <div className="space-y-2">
               {adsQ.data?.advertisers.map((adv) => (
                 <div
@@ -1199,7 +1237,9 @@ export function AdminAdsTab({ onNotify }: { onNotify: (msg: string) => void }) {
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-white">{adv.name}</span>
+                      <span className="text-xs font-semibold text-[var(--color-text-primary)]">
+                        {adv.name}
+                      </span>
                       <Badge variant={adv.status === 'active' ? 'success' : 'warning'}>
                         {adv.status}
                       </Badge>
@@ -1274,19 +1314,21 @@ export function AdminPartnerApiKeysTab({ onNotify }: { onNotify: (msg: string) =
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Pending Key Requests</p>
-          <p className="mt-1 text-2xl font-bold text-amber-300">
+          <p className="mt-1 text-2xl font-bold text-[var(--color-warning-text)]">
             {String(data?.pending_count ?? 0)}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Approved Partner Keys</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-300">
+          <p className="mt-1 text-2xl font-bold text-[var(--color-success-text)]">
             {String(data?.approved_count ?? 0)}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Partner API Requests</p>
-          <p className="mt-1 text-2xl font-bold text-white">{String(data?.total_requests ?? 0)}</p>
+          <p className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]">
+            {String(data?.total_requests ?? 0)}
+          </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-[var(--color-text-muted)]">Monthly Committed B2B MRR</p>
@@ -1297,7 +1339,7 @@ export function AdminPartnerApiKeysTab({ onNotify }: { onNotify: (msg: string) =
       </div>
 
       {issuedKeyBanner ? (
-        <Card className="space-y-2 border-emerald-500/50 bg-emerald-500/10 p-5">
+        <Card className="space-y-2 border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="success">One-Time Secret API Key Issued</Badge>
             <Button
@@ -1312,11 +1354,13 @@ export function AdminPartnerApiKeysTab({ onNotify }: { onNotify: (msg: string) =
           </div>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Copy and deliver this bearer token to{' '}
-            <strong className="text-white">{issuedKeyBanner.key.company_name}</strong> (header{' '}
-            <code>X-API-Key</code>). It cannot be retrieved in plaintext again:
+            <strong className="text-[var(--color-text-primary)]">
+              {issuedKeyBanner.key.company_name}
+            </strong>{' '}
+            (header <code>X-API-Key</code>). It cannot be retrieved in plaintext again:
           </p>
-          <div className="flex flex-wrap items-center gap-2 rounded bg-black/80 p-3">
-            <code className="flex-1 break-all font-mono text-xs text-emerald-300">
+          <div className="flex flex-wrap items-center gap-2 rounded border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] p-3">
+            <code className="flex-1 break-all font-mono text-xs text-[var(--color-success-text)]">
               {issuedKeyBanner.plaintext_api_key}
             </code>
             <Button
@@ -1334,7 +1378,9 @@ export function AdminPartnerApiKeysTab({ onNotify }: { onNotify: (msg: string) =
       ) : null}
 
       <Card className="space-y-4 p-5">
-        <h2 className="text-base font-bold text-white">Partner B2B API Key Governance</h2>
+        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          Partner B2B API Key Governance
+        </h2>
         {!data || data.items.length === 0 ? (
           <p className="py-6 text-center text-xs text-[var(--color-text-muted)]">
             No Partner API Key applications submitted yet. Applications from <code>/sponsor</code>{' '}
@@ -1349,7 +1395,9 @@ export function AdminPartnerApiKeysTab({ onNotify }: { onNotify: (msg: string) =
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-white">{item.company_name}</span>
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+                      {item.company_name}
+                    </span>
                     <Badge
                       variant={
                         item.approval_status === 'approved'
@@ -1368,8 +1416,8 @@ export function AdminPartnerApiKeysTab({ onNotify }: { onNotify: (msg: string) =
                   </div>
                   <p className="text-xs text-[var(--color-text-secondary)]">
                     {item.contact_email} · {formatUsdCents(item.monthly_price_cents)}/mo ·{' '}
-                    {String(item.rate_limit_per_minute)} req/min ·{' '}
-                    {String(item.requests_count)} calls made
+                    {String(item.rate_limit_per_minute)} req/min · {String(item.requests_count)}{' '}
+                    calls made
                   </p>
                   {item.use_case ? (
                     <p className="text-xs text-[var(--color-text-muted)]">{item.use_case}</p>

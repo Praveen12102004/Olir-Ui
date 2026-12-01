@@ -34,7 +34,7 @@ export function ComingSoonToolPage() {
       <Card className="p-6 text-center sm:p-10">
         <div
           className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-3xl shadow-lg"
-          style={{ backgroundColor: tool?.iconBg ?? '#8B5CF6' }}
+          style={{ backgroundColor: tool?.iconBg ?? '#9A3412' }}
         >
           <span aria-hidden="true">{tool?.icon ?? '🛠'}</span>
         </div>
@@ -44,7 +44,7 @@ export function ComingSoonToolPage() {
           <Badge variant="success">Will Launch 100% Free</Badge>
         </div>
 
-        <h1 className="text-3xl font-extrabold text-white">{displayTitle}</h1>
+        <h1 className="text-3xl font-extrabold text-[var(--color-text-primary)]">{displayTitle}</h1>
         <p className="mx-auto mt-2 max-w-xl text-sm text-[var(--color-text-secondary)]">
           {displayDescription}
         </p>
@@ -76,7 +76,9 @@ export function ComingSoonToolPage() {
             <Link key={item.to} to={item.to}>
               <Card className="flex h-full flex-col justify-between gap-2 p-4 transition-colors hover:border-[var(--color-accent-primary)]">
                 <Badge variant="accent">{item.badge}</Badge>
-                <span className="text-sm font-semibold text-white">{item.label}</span>
+                <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+                  {item.label}
+                </span>
                 <span className="text-xs text-[var(--color-accent-primary-text)]">Open tool →</span>
               </Card>
             </Link>

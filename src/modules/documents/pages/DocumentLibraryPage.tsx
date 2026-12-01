@@ -116,7 +116,9 @@ export function DocumentLibraryPage() {
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="truncate text-base font-semibold text-white">{doc.title}</h2>
+                    <h2 className="truncate text-base font-semibold text-[var(--color-text-primary)]">
+                      {doc.title}
+                    </h2>
                     <p className="truncate text-xs text-[var(--color-text-muted)]">
                       {doc.original_filename}
                     </p>

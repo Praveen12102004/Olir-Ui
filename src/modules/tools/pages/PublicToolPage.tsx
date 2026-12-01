@@ -37,6 +37,25 @@ import {
   UnlockPdfPublicView,
 } from '../components/AdvancedPublicToolViews';
 import { readMetric, runServerWorkerTool } from '../engines/serverWorkerToolsEngine';
+import {
+  DeleteOrExtractPagesPublicView,
+  ExtendedDocToPdfPublicView,
+  FlattenPdfPublicView,
+  PdfConverterHubPublicView,
+} from '../components/ExtendedConversionAndOrganizeViews';
+import {
+  AiQuestionGeneratorPublicView,
+  ChatAndAssistantPdfPublicView,
+  PdfReaderPublicView,
+  RequestSignaturesPublicView,
+  TranslatePdfPublicView,
+} from '../components/InteractiveReaderAndAiViews';
+import {
+  SafeSendPurposeShieldView,
+  SmartCleanAndDuplexView,
+  SolveMyPdfProblemView,
+  TargetSizePortalFitterView,
+} from '../components/EasyProblemSolverViews';
 import { ComingSoonToolPage } from './ComingSoonToolPage';
 
 function MergePublicView() {
@@ -76,7 +95,10 @@ function SplitPublicView() {
       renderOptions={() => (
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label htmlFor="pub-split-mode" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="pub-split-mode"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Split Mode
             </label>
             <select
@@ -85,7 +107,7 @@ function SplitPublicView() {
               onChange={(e) => {
                 setMode(e.target.value as 'individual' | 'ranges');
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="ranges">Custom Ranges</option>
               <option value="individual">Every Page Separate</option>
@@ -138,7 +160,10 @@ function RotatePublicView() {
       renderOptions={() => (
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="pub-rotate-angle" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="pub-rotate-angle"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Rotation Angle
             </label>
             <select
@@ -147,7 +172,7 @@ function RotatePublicView() {
               onChange={(e) => {
                 setDegreesDelta(Number(e.target.value));
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value={90}>Clockwise 90°</option>
               <option value={180}>Flip 180°</option>
@@ -189,7 +214,10 @@ function OrganizePublicView() {
       renderOptions={() => (
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="pub-org-action" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="pub-org-action"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Operation
             </label>
             <select
@@ -198,7 +226,7 @@ function OrganizePublicView() {
               onChange={(e) => {
                 setAction(e.target.value as 'reorder' | 'delete' | 'extract');
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="delete">Delete Specified Pages</option>
               <option value="extract">Extract Only Specified Pages</option>
@@ -293,7 +321,7 @@ function CompressPublicView() {
           <div>
             <label
               htmlFor="pub-compress-level"
-              className="mb-1 block text-xs font-medium text-white"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
             >
               Compression Level
             </label>
@@ -303,7 +331,7 @@ function CompressPublicView() {
               onChange={(e) => {
                 setLevel(e.target.value as 'lossless' | 'balanced' | 'strong');
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="lossless">Lossless Structure Cleanup (Keeps crisp vector text)</option>
               <option value="balanced">
@@ -315,7 +343,7 @@ function CompressPublicView() {
           <div>
             <label
               htmlFor="pub-compress-engine"
-              className="mb-1 block text-xs font-medium text-white"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
             >
               Optimization Engine
             </label>
@@ -325,7 +353,7 @@ function CompressPublicView() {
               onChange={(e) => {
                 setEngineMode(e.target.value as 'browser' | 'server');
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="browser">Instant Browser (Zero upload, private)</option>
               <option value="server">Server Pikepdf Engine (Deep image recompression)</option>
@@ -371,7 +399,10 @@ function PdfToImagePublicView({ defaultFormat }: { defaultFormat: 'jpeg' | 'png'
       renderOptions={() => (
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label htmlFor="pub-img-format" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="pub-img-format"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Image Format
             </label>
             <select
@@ -380,14 +411,17 @@ function PdfToImagePublicView({ defaultFormat }: { defaultFormat: 'jpeg' | 'png'
               onChange={(e) => {
                 setFormat(e.target.value as 'jpeg' | 'png');
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="jpeg">JPG (Smaller size)</option>
               <option value="png">PNG (Lossless crisp)</option>
             </select>
           </div>
           <div>
-            <label htmlFor="pub-img-quality" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="pub-img-quality"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Resolution
             </label>
             <select
@@ -396,7 +430,7 @@ function PdfToImagePublicView({ defaultFormat }: { defaultFormat: 'jpeg' | 'png'
               onChange={(e) => {
                 setScale(Number(e.target.value));
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value={1.5}>Standard (150%)</option>
               <option value={2}>High Quality (200%)</option>
@@ -455,7 +489,10 @@ function ImagesToPdfPublicView({ isScan }: { isScan: boolean }) {
         renderOptions={() => (
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label htmlFor="pub-i2p-size" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="pub-i2p-size"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Page Size
               </label>
               <select
@@ -464,7 +501,7 @@ function ImagesToPdfPublicView({ isScan }: { isScan: boolean }) {
                 onChange={(e) => {
                   setPageSize(e.target.value as 'fit' | 'a4' | 'letter');
                 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
               >
                 <option value="a4">A4</option>
                 <option value="letter">US Letter</option>
@@ -472,7 +509,10 @@ function ImagesToPdfPublicView({ isScan }: { isScan: boolean }) {
               </select>
             </div>
             <div>
-              <label htmlFor="pub-i2p-orient" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="pub-i2p-orient"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Orientation
               </label>
               <select
@@ -481,7 +521,7 @@ function ImagesToPdfPublicView({ isScan }: { isScan: boolean }) {
                 onChange={(e) => {
                   setOrientation(e.target.value as 'auto' | 'portrait' | 'landscape');
                 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
               >
                 <option value="auto">Auto Detect</option>
                 <option value="portrait">Portrait</option>
@@ -489,7 +529,10 @@ function ImagesToPdfPublicView({ isScan }: { isScan: boolean }) {
               </select>
             </div>
             <div>
-              <label htmlFor="pub-i2p-margin" className="mb-1 block text-xs font-medium text-white">
+              <label
+                htmlFor="pub-i2p-margin"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+              >
                 Margins
               </label>
               <select
@@ -498,7 +541,7 @@ function ImagesToPdfPublicView({ isScan }: { isScan: boolean }) {
                 onChange={(e) => {
                   setMarginPt(Number(e.target.value));
                 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
               >
                 <option value={0}>No Margin</option>
                 <option value={20}>Small Margin</option>
@@ -524,7 +567,7 @@ function WatermarkPublicView() {
   const [text, setText] = useState('CONFIDENTIAL');
   const [fontSize, setFontSize] = useState(46);
   const [opacity, setOpacity] = useState(0.25);
-  const [colorHex, setColorHex] = useState('#8B5CF6');
+  const [colorHex, setColorHex] = useState('#9A3412');
   const [position, setPosition] = useState<'diagonal-center' | 'top-header' | 'bottom-footer'>(
     'diagonal-center',
   );
@@ -545,7 +588,10 @@ function WatermarkPublicView() {
             }}
           />
           <div>
-            <label htmlFor="wm-pos" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="wm-pos"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Placement
             </label>
             <select
@@ -554,7 +600,7 @@ function WatermarkPublicView() {
               onChange={(e) => {
                 setPosition(e.target.value as 'diagonal-center' | 'top-header' | 'bottom-footer');
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="diagonal-center">Center Diagonal</option>
               <option value="top-header">Top Header</option>
@@ -562,7 +608,10 @@ function WatermarkPublicView() {
             </select>
           </div>
           <div>
-            <label htmlFor="wm-opacity" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="wm-opacity"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Opacity: {String(Math.round(opacity * 100))}%
             </label>
             <input
@@ -631,7 +680,10 @@ function PageNumbersPublicView() {
       renderOptions={() => (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label htmlFor="pn-pos" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="pn-pos"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Position
             </label>
             <select
@@ -643,7 +695,7 @@ function PageNumbersPublicView() {
                     'bottom-center' | 'bottom-right' | 'bottom-left' | 'top-center' | 'top-right',
                 );
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="bottom-center">Bottom Center</option>
               <option value="bottom-right">Bottom Right</option>
@@ -653,7 +705,10 @@ function PageNumbersPublicView() {
             </select>
           </div>
           <div>
-            <label htmlFor="pn-fmt" className="mb-1 block text-xs font-medium text-white">
+            <label
+              htmlFor="pn-fmt"
+              className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+            >
               Format
             </label>
             <select
@@ -662,7 +717,7 @@ function PageNumbersPublicView() {
               onChange={(e) => {
                 setFormat(e.target.value as 'number' | 'of' | 'page-of');
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="page-of">Page 1 of 10</option>
               <option value="of">1 / 10</option>
@@ -677,7 +732,7 @@ function PageNumbersPublicView() {
               setStartNumber(Math.max(1, Number(e.target.value) || 1));
             }}
           />
-          <label className="flex items-center gap-2 pt-6 text-xs text-white">
+          <label className="flex items-center gap-2 pt-6 text-xs text-[var(--color-text-primary)]">
             <input
               type="checkbox"
               checked={skipFirstPage}
@@ -792,7 +847,7 @@ function EphemeralSharePublicView() {
           <Badge variant="accent">Zero-Knowledge Transfer</Badge>
           <Badge variant="success">Client-Side AES-256-GCM</Badge>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
           Burn-After-Download File Share
         </h1>
         <p className="mx-auto max-w-2xl text-sm text-[var(--color-text-secondary)]">
@@ -887,6 +942,54 @@ export function PublicToolPage() {
       return <IntelligenceOrQaPublicView mode="summarize" />;
     case 'pdf-qa':
       return <IntelligenceOrQaPublicView mode="qa" />;
+    case 'pdf-converter':
+      return <PdfConverterHubPublicView />;
+    case 'odt-to-pdf':
+      return <ExtendedDocToPdfPublicView format="odt" />;
+    case 'ods-to-pdf':
+      return <ExtendedDocToPdfPublicView format="ods" />;
+    case 'odp-to-pdf':
+      return <ExtendedDocToPdfPublicView format="odp" />;
+    case 'rtf-to-pdf':
+      return <ExtendedDocToPdfPublicView format="rtf" />;
+    case 'epub-to-pdf':
+      return <ExtendedDocToPdfPublicView format="epub" />;
+    case 'pages-to-pdf':
+      return <ExtendedDocToPdfPublicView format="pages" />;
+    case 'hwp-to-pdf':
+      return <ExtendedDocToPdfPublicView format="hwp" />;
+    case 'txt-to-pdf':
+      return <ExtendedDocToPdfPublicView format="txt" />;
+    case 'csv-to-pdf':
+      return <ExtendedDocToPdfPublicView format="csv" />;
+    case 'zip-to-pdf':
+      return <ExtendedDocToPdfPublicView format="zip" />;
+    case 'delete-pages':
+      return <DeleteOrExtractPagesPublicView mode="delete" />;
+    case 'extract-pages':
+      return <DeleteOrExtractPagesPublicView mode="extract" />;
+    case 'flatten-pdf':
+      return <FlattenPdfPublicView />;
+    case 'pdf-reader':
+      return <PdfReaderPublicView />;
+    case 'request-signatures':
+      return <RequestSignaturesPublicView />;
+    case 'chat-pdf':
+      return <ChatAndAssistantPdfPublicView mode="chat" />;
+    case 'ai-pdf-assistant':
+      return <ChatAndAssistantPdfPublicView mode="assistant" />;
+    case 'ai-question-generator':
+      return <AiQuestionGeneratorPublicView />;
+    case 'translate-pdf':
+      return <TranslatePdfPublicView />;
+    case 'target-size-pdf':
+      return <TargetSizePortalFitterView />;
+    case 'safe-send':
+      return <SafeSendPurposeShieldView />;
+    case 'smart-clean-pdf':
+      return <SmartCleanAndDuplexView />;
+    case 'solve-problem':
+      return <SolveMyPdfProblemView />;
     default:
       return <ComingSoonToolPage />;
   }

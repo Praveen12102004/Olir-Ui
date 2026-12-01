@@ -28,6 +28,9 @@ export interface TextAnnotation {
   color: string;
   fontWeight: 'normal' | 'bold';
   fontStyle: 'normal' | 'italic';
+  bgColor?: string; // opaque paper mask behind text when replacing scanned/image words
+  coverWidth?: number; // 0..1 normalized whiteout box width
+  coverHeight?: number; // 0..1 normalized whiteout box height
   pageIndex: number;
 }
 
@@ -61,6 +64,7 @@ export interface ShapeAnnotation {
   width: number;
   height: number;
   color: string;
+  fillColor?: string;
   opacity: number;
   strokeWidth: number;
   pageIndex: number;
@@ -95,6 +99,7 @@ export interface ExtractedTextBlock {
   color: string;
   bgColor: string;
   isDeleted: boolean;
+  source?: 'native' | 'ocr' | 'visual';
 }
 
 export interface WatermarkConfig {

@@ -88,7 +88,7 @@ export function ProcessingHistoryPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-semibold capitalize text-white">
+                      <span className="text-base font-semibold capitalize text-[var(--color-text-primary)]">
                         {job.tool_key.replaceAll('_', ' ')}
                       </span>
                       <Badge variant={statusBadgeVariant(job.status)}>{job.status}</Badge>
@@ -156,8 +156,10 @@ export function ProcessingHistoryPage() {
                           <ul className="mt-2 space-y-1 text-xs text-[var(--color-text-secondary)]">
                             {jobDetailQuery.data.events.map((ev) => (
                               <li key={ev.id}>
-                                <span className="font-medium text-white">{ev.status}</span> (
-                                {String(ev.progress_percent)}%) — {ev.message}
+                                <span className="font-medium text-[var(--color-text-primary)]">
+                                  {ev.status}
+                                </span>{' '}
+                                ({String(ev.progress_percent)}%) — {ev.message}
                               </li>
                             ))}
                           </ul>

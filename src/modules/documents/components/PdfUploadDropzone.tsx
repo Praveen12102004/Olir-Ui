@@ -122,7 +122,7 @@ export function PdfUploadDropzone({
 
         <div className="mx-auto flex max-w-md flex-col items-center gap-3">
           <Badge variant="accent">Magic-Byte &amp; Structural PDF Guard</Badge>
-          <p className="text-sm font-medium text-white">{label}</p>
+          <p className="text-sm font-medium text-[var(--color-text-primary)]">{label}</p>
           <p className="text-xs text-[var(--color-text-muted)]">
             Up to 50 MiB &amp; 500 pages per file · Validated safely in an isolated worker
           </p>

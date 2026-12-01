@@ -74,7 +74,7 @@ export function EphemeralSharePanel({ presetFile, presetArtifact }: EphemeralSha
             <Badge variant="accent">Zero-Knowledge AES-256-GCM</Badge>
             <Badge variant="neutral">Burn After Download</Badge>
           </div>
-          <h3 className="mt-2 text-lg font-bold text-white">
+          <h3 className="mt-2 text-lg font-bold text-[var(--color-text-primary)]">
             Encrypt Locally &amp; Share Ephemeral Link
           </h3>
           <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
@@ -86,7 +86,10 @@ export function EphemeralSharePanel({ presetFile, presetArtifact }: EphemeralSha
 
       {!presetArtifact ? (
         <div>
-          <label htmlFor="zk-share-file" className="mb-1.5 block text-xs font-medium text-white">
+          <label
+            htmlFor="zk-share-file"
+            className="mb-1.5 block text-xs font-medium text-[var(--color-text-primary)]"
+          >
             Document to Encrypt &amp; Send
           </label>
           <input
@@ -98,14 +101,17 @@ export function EphemeralSharePanel({ presetFile, presetArtifact }: EphemeralSha
               setSelectedFile(f);
               setShareUrl(null);
             }}
-            className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-xs text-white file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white"
+            className="block w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)] file:mr-3 file:rounded file:border-0 file:bg-[var(--color-accent-primary)] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white"
           />
         </div>
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="zk-ttl" className="mb-1 block text-xs font-medium text-white">
+          <label
+            htmlFor="zk-ttl"
+            className="mb-1 block text-xs font-medium text-[var(--color-text-primary)]"
+          >
             Auto-Destruct Expiry
           </label>
           <select
@@ -114,7 +120,7 @@ export function EphemeralSharePanel({ presetFile, presetArtifact }: EphemeralSha
             onChange={(e) => {
               setTtlHours(Number(e.target.value));
             }}
-            className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 text-sm text-white"
+            className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
           >
             <option value={1}>1 Hour</option>
             <option value={12}>12 Hours</option>
@@ -144,8 +150,8 @@ export function EphemeralSharePanel({ presetFile, presetArtifact }: EphemeralSha
       ) : null}
 
       {shareUrl ? (
-        <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-success-border)] bg-black/80 p-4 text-left">
-          <p className="text-xs font-semibold text-emerald-300">
+        <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-4 text-left">
+          <p className="text-xs font-semibold text-[var(--color-success-text)]">
             Zero-Knowledge Share Ready · {maxDownloads} download(s) · Expires{' '}
             {expiresAtIso ? new Date(expiresAtIso).toLocaleString() : 'soon'}
           </p>
@@ -154,7 +160,7 @@ export function EphemeralSharePanel({ presetFile, presetArtifact }: EphemeralSha
               readOnly
               aria-label="Encrypted Share Link"
               value={shareUrl}
-              className="flex-1 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-black px-3 py-2 font-mono text-xs text-white"
+              className="flex-1 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-3 py-2 font-mono text-xs text-[var(--color-text-primary)]"
             />
             <Button
               size="sm"

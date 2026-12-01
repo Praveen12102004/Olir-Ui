@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Badge, Button, Card, Input, Spinner } from '@/shared/components/ui';
 import { ROUTES } from '@/shared/constants/routes';
 import { usePageSeo } from '@/shared/hooks/usePageSeo';
@@ -10,6 +10,7 @@ import {
 } from '@/shared/services/publicApiService';
 import { decryptBytesZeroKnowledge } from '@/shared/utils/clientCrypto';
 import { triggerBlobDownload } from '@/modules/documents';
+import { stageFilesForNextTool } from '@/modules/tools/utils/toolChainTransfer';
 import { formatBytes } from '@/shared/utils/format';
 
 function extractFragmentKey(hash: string): string {
@@ -28,6 +29,8 @@ export function ShareRedeemPage() {
 
   const { shareId = '' } = useParams<{ shareId: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
+  const isSignAction = new URLSearchParams(location.search).get('action') === 'sign';
   const hashKey = extractFragmentKey(location.hash);
   const [manualKey, setManualKey] = useState('');
   const effectiveKey = hashKey || manualKey;
@@ -36,6 +39,7 @@ export function ShareRedeemPage() {
   const [isLoading, setIsLoading] = useState(shouldFetch);
   const [isDecrypting, setIsDecrypting] = useState(false);
   const [decryptedSuccess, setDecryptedSuccess] = useState(false);
+  const [decryptedFile, setDecryptedFile] = useState<File | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -75,6 +79,9 @@ export function ShareRedeemPage() {
       safeBuffer.set(plainBytes);
       const blob = new Blob([safeBuffer.buffer], { type: consumed.mimeType });
       triggerBlobDownload(blob, consumed.filename);
+      setDecryptedFile(
+        new File([safeBuffer.buffer], consumed.filename, { type: consumed.mimeType }),
+      );
       setDecryptedSuccess(true);
       setMeta((prev) =>
         prev
@@ -96,7 +103,9 @@ export function ShareRedeemPage() {
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
       <div className="text-center space-y-2">
         <Badge variant="accent">PDFOLIR Zero-Knowledge Share</Badge>
-        <h1 className="text-3xl font-extrabold text-white">End-to-End Encrypted Transfer</h1>
+        <h1 className="text-3xl font-extrabold text-[var(--color-text-primary)]">
+          End-to-End Encrypted Transfer
+        </h1>
         <p className="text-sm text-[var(--color-text-secondary)]">
           Decryption runs exclusively inside your browser using the URL fragment key.
         </p>
@@ -130,7 +139,9 @@ export function ShareRedeemPage() {
       {meta ? (
         <Card className="space-y-4 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-white">{meta.encrypted_filename}</h2>
+            <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+              {meta.encrypted_filename}
+            </h2>
             <Badge variant={meta.burned ? 'warning' : 'success'}>
               {meta.burned
                 ? 'Burned · Storage Purged'
@@ -173,10 +184,38 @@ export function ShareRedeemPage() {
           ) : null}
 
           {decryptedSuccess ? (
-            <p className="text-xs font-semibold text-emerald-300">
-              Decrypted cleanly in browser RAM and downloaded! Server copies are purged once credits
-              reach zero.
-            </p>
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-[var(--color-success-text)]">
+                Decrypted cleanly in browser RAM and downloaded! Server copies are purged once
+                credits reach zero.
+              </p>
+              {decryptedFile &&
+              (decryptedFile.type === 'application/pdf' ||
+                decryptedFile.name.toLowerCase().endsWith('.pdf')) ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant={isSignAction ? 'primary' : 'secondary'}
+                    onClick={() => {
+                      stageFilesForNextTool([decryptedFile]);
+                      void navigate(`${ROUTES.TOOL_SIGN}?chained=1`);
+                    }}
+                  >
+                    ✍️ Sign Document in Sign PDF &rarr;
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      stageFilesForNextTool([decryptedFile]);
+                      void navigate(`${ROUTES.TOOL_PDF_EDITOR}?chained=1`);
+                    }}
+                  >
+                    ✏️ Open in Edit PDF &rarr;
+                  </Button>
+                </div>
+              ) : null}
+            </div>
           ) : null}
         </Card>
       ) : null}

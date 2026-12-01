@@ -391,7 +391,7 @@ function OrganizerWorkspace({
                     onChange={(e) => {
                       setRangeExpression(e.target.value);
                     }}
-                    className="w-28 rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-black px-2 py-1 text-xs text-white"
+                    className="w-28 rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2 py-1 text-xs text-[var(--color-text-primary)]"
                   />
                   <Button size="sm" variant="secondary" onClick={applyRangeSelection}>
                     Select Range
@@ -583,7 +583,7 @@ export function PageOrganizerPanel({
           <div>
             <label
               htmlFor="studio-doc-select"
-              className="mb-1.5 block text-sm font-medium text-white"
+              className="mb-1.5 block text-sm font-medium text-[var(--color-text-primary)]"
             >
               Source PDF Document
             </label>
@@ -593,7 +593,7 @@ export function PageOrganizerPanel({
               onChange={(e) => {
                 setSelectedDocId(e.target.value);
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               {documents.map((doc) => (
                 <option key={doc.id} value={doc.id}>
@@ -606,7 +606,7 @@ export function PageOrganizerPanel({
           <div>
             <label
               htmlFor="engine-preference-select"
-              className="mb-1.5 block text-sm font-medium text-white"
+              className="mb-1.5 block text-sm font-medium text-[var(--color-text-primary)]"
             >
               Hybrid Execution Mode
             </label>
@@ -616,7 +616,7 @@ export function PageOrganizerPanel({
               onChange={(e) => {
                 setPreference(e.target.value as PrivacyPreference);
               }}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-white"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
             >
               <option value="auto">Auto Hybrid Router (Recommended)</option>
               <option value="browser_preferred">Browser Sandbox (pdf-lib)</option>

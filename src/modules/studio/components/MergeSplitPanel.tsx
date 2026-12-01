@@ -263,7 +263,7 @@ export function MergeSplitPanel({
             onChange={(e) => {
               setPreference(e.target.value as PrivacyPreference);
             }}
-            className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2.5 py-1.5 text-xs text-white"
+            className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-2.5 py-1.5 text-xs text-[var(--color-text-primary)]"
           >
             <option value="auto">Auto Hybrid</option>
             <option value="browser_preferred">Browser</option>
@@ -283,7 +283,7 @@ export function MergeSplitPanel({
         <Card className="space-y-4 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
                 Select &amp; Order PDFs to Merge
               </h2>
               <p className="text-xs text-[var(--color-text-secondary)]">
@@ -312,7 +312,7 @@ export function MergeSplitPanel({
                       : 'border-[var(--color-border-default)] bg-[var(--color-bg-subtle)]'
                   }`}
                 >
-                  <label className="flex cursor-pointer items-center gap-3 text-sm text-white">
+                  <label className="flex cursor-pointer items-center gap-3 text-sm text-[var(--color-text-primary)]">
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -370,7 +370,7 @@ export function MergeSplitPanel({
             <div>
               <label
                 htmlFor="split-doc-select"
-                className="mb-1.5 block text-sm font-medium text-white"
+                className="mb-1.5 block text-sm font-medium text-[var(--color-text-primary)]"
               >
                 PDF Document to Split
               </label>
@@ -380,7 +380,7 @@ export function MergeSplitPanel({
                 onChange={(e) => {
                   setSplitDocId(e.target.value);
                 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-white"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
               >
                 {readyDocs.map((doc) => (
                   <option key={doc.id} value={doc.id}>

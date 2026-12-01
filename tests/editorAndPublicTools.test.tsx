@@ -112,6 +112,59 @@ describe('PDFOLIR Editor, Public Tools, Organizer Bugfixes, and Homepage', () =>
     });
     expect(result.current.textBlocksByPage[0]?.[0]?.editedText).toBe('Draft Title');
     expect(result.current.textBlocksByPage[0]?.[0]?.isDeleted).toBe(false);
+
+    // Visual placeholder blocks on page 1 get cleanly upgraded by incoming OCR blocks if untouched,
+    // while edited blocks stay untouched
+    act(() => {
+      result.current.registerPageTextBlocks(1, [
+        {
+          id: 'vis-1-0',
+          pageIndex: 1,
+          x: 0.1,
+          y: 0.2,
+          width: 0.3,
+          height: 0.03,
+          baselineY: 0.224,
+          fontSize: 14,
+          fontFamily: 'helvetica',
+          isBold: false,
+          isItalic: false,
+          originalText: '',
+          editedText: '',
+          color: '#111827',
+          bgColor: '#FFFFFF',
+          isDeleted: false,
+          source: 'visual',
+        },
+      ]);
+    });
+    expect(result.current.textBlocksByPage[1]?.[0]?.source).toBe('visual');
+
+    act(() => {
+      result.current.registerPageTextBlocks(1, [
+        {
+          id: 'ocr-1-0',
+          pageIndex: 1,
+          x: 0.1,
+          y: 0.2,
+          width: 0.3,
+          height: 0.03,
+          baselineY: 0.224,
+          fontSize: 14,
+          fontFamily: 'helvetica',
+          isBold: false,
+          isItalic: false,
+          originalText: 'APRIL - 2024',
+          editedText: 'APRIL - 2024',
+          color: '#111827',
+          bgColor: '#FFFFFF',
+          isDeleted: false,
+          source: 'ocr',
+        },
+      ]);
+    });
+    expect(result.current.textBlocksByPage[1]?.[0]?.source).toBe('ocr');
+    expect(result.current.textBlocksByPage[1]?.[0]?.originalText).toBe('APRIL - 2024');
   });
 
   it('exports edited PDF with Word-style text edits, shapes, stamps, watermark, and page numbers', async () => {
@@ -130,6 +183,22 @@ describe('PDFOLIR Editor, Public Tools, Organizer Bugfixes, and Homepage', () =>
           color: '#111827',
           fontWeight: 'bold',
           fontStyle: 'italic',
+          bgColor: '#FFFFFF',
+          coverWidth: 0.25,
+          coverHeight: 0.04,
+          pageIndex: 0,
+        },
+        {
+          id: 'mask-1',
+          type: 'rectangle',
+          x: 0.5,
+          y: 0.4,
+          width: 0.2,
+          height: 0.03,
+          color: '#FFFFFF',
+          fillColor: '#FFFFFF',
+          opacity: 1,
+          strokeWidth: 0,
           pageIndex: 0,
         },
         {

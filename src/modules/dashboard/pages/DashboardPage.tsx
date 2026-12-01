@@ -56,7 +56,9 @@ export function DashboardPage() {
         <Card className="flex flex-col justify-between gap-4 border-[var(--color-info-border)] p-5">
           <div>
             <Badge variant="accent">Page Organizer</Badge>
-            <h2 className="mt-3 text-base font-semibold text-white">Organize &amp; Preview</h2>
+            <h2 className="mt-3 text-base font-semibold text-[var(--color-text-primary)]">
+              Organize &amp; Preview
+            </h2>
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
               Preview PDFs via PDF.js, generate thumbnails, delete, reorder, rotate, and extract
               pages.
@@ -76,7 +78,9 @@ export function DashboardPage() {
         <Card className="flex flex-col justify-between gap-4 p-5">
           <div>
             <Badge variant="success">Multi-File</Badge>
-            <h2 className="mt-3 text-base font-semibold text-white">Merge &amp; Split PDFs</h2>
+            <h2 className="mt-3 text-base font-semibold text-[var(--color-text-primary)]">
+              Merge &amp; Split PDFs
+            </h2>
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
               Combine PDFs in sequence or split by individual pages and ranges with ZIP packaging.
             </p>
@@ -95,7 +99,9 @@ export function DashboardPage() {
         <Card className="flex flex-col justify-between gap-4 p-5">
           <div>
             <Badge variant="neutral">Library</Badge>
-            <h2 className="mt-3 text-base font-semibold text-white">Document Library</h2>
+            <h2 className="mt-3 text-base font-semibold text-[var(--color-text-primary)]">
+              Document Library
+            </h2>
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
               Drag-and-drop uploads with signature checks, structure flags, and secure downloads.
             </p>
@@ -114,7 +120,9 @@ export function DashboardPage() {
         <Card className="flex flex-col justify-between gap-4 p-5">
           <div>
             <Badge variant="neutral">Job Ledger</Badge>
-            <h2 className="mt-3 text-base font-semibold text-white">Processing History</h2>
+            <h2 className="mt-3 text-base font-semibold text-[var(--color-text-primary)]">
+              Processing History
+            </h2>
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
               Inspect browser &amp; isolated cloud worker job timelines and re-download outputs.
             </p>
@@ -150,7 +158,9 @@ export function DashboardPage() {
           </p>
           {activeOrganisation ? (
             <div className="mt-3 space-y-2">
-              <p className="text-base font-semibold text-white">{activeOrganisation.name}</p>
+              <p className="text-base font-semibold text-[var(--color-text-primary)]">
+                {activeOrganisation.name}
+              </p>
               <div className="flex items-center gap-2">
                 <Badge variant="accent">{activeOrganisation.organisation_type}</Badge>
                 <Badge variant="neutral">Role: {activeOrganisation.role}</Badge>

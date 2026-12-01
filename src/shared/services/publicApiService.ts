@@ -271,6 +271,49 @@ export async function executePublicWorkerTool(params: {
   };
 }
 
+export interface OcrPageWordLineDto {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  baseline_y: number;
+  confidence?: number;
+}
+
+export interface OcrPageWordsResponseDto {
+  page_width_px: number;
+  page_height_px: number;
+  engine_used: string;
+  line_count: number;
+  lines: OcrPageWordLineDto[];
+}
+
+export async function recognizePageWordsOcr(
+  pagePngBlob: Blob,
+  signal?: AbortSignal,
+): Promise<OcrPageWordsResponseDto> {
+  const file = new File([pagePngBlob], 'editor-page.png', { type: 'image/png' });
+  const formData = new FormData();
+  formData.append('operation', 'ocr_page_words');
+  formData.append('params_json', '{}');
+  formData.append('files', file, file.name);
+
+  const outcome = await apiExecuteMultipartTool(API_ENDPOINTS.PDF_PUBLIC_EXECUTE, formData, signal);
+  if (outcome.kind !== 'json') {
+    throw new Error('Unexpected binary response from page OCR.');
+  }
+  const parsed = outcome.data as { inspection?: OcrPageWordsResponseDto };
+  const insp = parsed.inspection;
+  return {
+    page_width_px: insp?.page_width_px ?? 0,
+    page_height_px: insp?.page_height_px ?? 0,
+    engine_used: insp?.engine_used ?? 'ocr',
+    line_count: insp?.line_count ?? 0,
+    lines: Array.isArray(insp?.lines) ? insp.lines : [],
+  };
+}
+
 export interface EphemeralShareDto {
   share_id: string;
   expires_at: string;
